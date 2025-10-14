@@ -91,7 +91,8 @@ const CustomTabBar = ({ state, navigation }: any) => {
 };
 
 export default function TabLayout() {
-  const { t } = useLocalization();
+  const localization = useLocalization();
+  const { t } = localization || { t: (key: string) => key };
   console.log('[TabLayout] render');
 
   return (

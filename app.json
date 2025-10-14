@@ -15,7 +15,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.rork.woofpal"
+      "bundleIdentifier": "app.rork.woofpal",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -37,6 +40,9 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "env": {
+      "EXPO_PUBLIC_RORK_API_BASE_URL": "http://localhost:3000"
     },
     "extra": {
       "router": {
