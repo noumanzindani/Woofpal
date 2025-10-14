@@ -37,6 +37,14 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": "https://rork.com/"
+      },
+      "eas": {
+        "projectId": "4e4e19e6-b49e-4ba8-a70e-d3abe60d1a55"
+      }
     }
   }
 }
