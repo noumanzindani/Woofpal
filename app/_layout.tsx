@@ -12,6 +12,7 @@ import { CalendarProvider, useCalendar } from "@/hooks/useCalendarStore";
 import { AuthProvider, useAuth } from "@/hooks/useAuthStore";
 import { trpc, trpcClient } from "@/lib/trpc";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { superwallService } from "@/lib/superwall";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -26,6 +27,7 @@ function RootLayoutNav() {
       <Stack.Screen name="auth/signup" options={{ headerShown: false }} />
       <Stack.Screen name="questionnaire" options={{ headerShown: false }} />
       <Stack.Screen name="subscription-inactive" options={{ headerShown: false }} />
+      <Stack.Screen name="subscription-locked" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="checkpoint/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="program/[id]" options={{ headerShown: false }} />
@@ -56,7 +58,16 @@ function AppContent() {
   const isLoading = localizationLoading || petStoreLoading || knowledgeLoading || calendarLoading || authLoading;
 
   useEffect(() => {
-    const checkLanguageSelection = async () => {
+    const initializeApp = async () => {
+      try {
+        // Initialize Superwall
+        await superwallService.initialize();
+        console.log('[AppContent] Superwall initialized');
+      } catch (error) {
+        console.error('[AppContent] Failed to initialize Superwall:', error);
+      }
+
+      // Check language selection
       try {
         const selected = await AsyncStorage.getItem(LANGUAGE_SELECTED_KEY);
         console.log('[AppContent] Language selected:', selected);
@@ -66,10 +77,17 @@ function AppContent() {
         setLanguageSelected(false);
       }
     };
-    checkLanguageSelection();
 
-    const interval = setInterval(() => {
-      checkLanguageSelection();
+    initializeApp();
+
+    const interval = setInterval(async () => {
+      try {
+        const selected = await AsyncStorage.getItem(LANGUAGE_SELECTED_KEY);
+        setLanguageSelected(selected === 'true');
+      } catch (error) {
+        console.log('[AppContent] Error checking language selection:', error);
+        setLanguageSelected(false);
+      }
     }, 500);
 
     return () => clearInterval(interval);
@@ -102,6 +120,7 @@ function AppContent() {
     const inLanguageSelection = segments[0] === 'language-selection';
     const inTabs = segments[0] === '(tabs)';
     const inSubscriptionInactive = segments[0] === 'subscription-inactive';
+    const inSubscriptionLocked = segments[0] === 'subscription-locked';
     const inQuestionnaire = segments[0] === 'questionnaire';
     const inDetailPage = ['checkpoint', 'program', 'command', 'game', 'problem', 'care', 'sources-references'].includes(segments[0] as string);
 
@@ -113,7 +132,8 @@ function AppContent() {
       inAuthGroup,
       inLanguageSelection,
       inTabs,
-      inSubscriptionInactive
+      inSubscriptionInactive,
+      inSubscriptionLocked
     });
 
     if (!languageSelected) {
@@ -130,12 +150,12 @@ function AppContent() {
         router.replace('/auth/welcome');
       }
     } else if (isAuthenticated && !user?.hasActiveSubscription) {
-      if (!inSubscriptionInactive && !inAuthGroup) {
+      if (!inSubscriptionInactive && !inSubscriptionLocked && !inAuthGroup) {
         console.log('[AppContent] User authenticated but no subscription, redirecting to subscription page');
         router.replace('/subscription-inactive');
       }
     } else {
-      if (!inTabs && !inDetailPage) {
+      if (!inTabs && !inDetailPage && !inSubscriptionLocked) {
         console.log('[AppContent] Redirecting to tabs');
         router.replace('/(tabs)');
       }

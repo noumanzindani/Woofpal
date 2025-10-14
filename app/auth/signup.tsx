@@ -7,6 +7,7 @@ import { ArrowLeft } from 'lucide-react-native';
 import { useLocalization } from '@/hooks/useLocalization';
 import { useAuth } from '@/hooks/useAuthStore';
 import { trpc } from '@/lib/trpc';
+import { superwallService } from '@/lib/superwall';
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -48,8 +49,29 @@ export default function SignupScreen() {
         console.log('[Signup] Active subscription, navigating to app');
         router.replace('/(tabs)');
       } else {
-        console.log('[Signup] Inactive subscription, navigating to subscription-inactive');
-        router.replace('/subscription-inactive');
+        console.log('[Signup] Inactive subscription, presenting paywall');
+        // Set user attributes for Superwall
+        await superwallService.setUserAttributes({
+          email: result.email,
+          name: result.name,
+          userId: result.id,
+        });
+        
+        // Identify user in Superwall
+        await superwallService.identify(result.id);
+        
+        // Present paywall
+        const paywallResult = await superwallService.presentPaywall();
+        
+        if (paywallResult) {
+          // User subscribed, navigate to main app
+          console.log('[Signup] User subscribed, navigating to app');
+          router.replace('/(tabs)');
+        } else {
+          // User closed paywall, navigate to locked page
+          console.log('[Signup] User closed paywall, navigating to locked page');
+          router.replace('/subscription-locked');
+        }
       }
     } catch (error: any) {
       console.error('[Signup] Signup error:', error);

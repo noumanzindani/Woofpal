@@ -6,6 +6,7 @@ import { AlertCircle, RefreshCw, Mail } from 'lucide-react-native';
 import { useLocalization } from '@/hooks/useLocalization';
 import { useAuth } from '@/hooks/useAuthStore';
 import { useRouter } from 'expo-router';
+import { superwallService } from '@/lib/superwall';
 
 export default function SubscriptionInactiveScreen() {
   const { t } = useLocalization();
@@ -18,18 +19,28 @@ export default function SubscriptionInactiveScreen() {
     try {
       console.log('[SubscriptionInactive] Attempting to restore subscription');
       
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const success = await superwallService.restorePurchases();
       
-      console.log('[SubscriptionInactive] Subscription restore failed - user does not have active subscription');
-      Alert.alert(
-        t('error'),
-        t('subscriptionRestoreFailed')
-      );
+      if (success) {
+        console.log('[SubscriptionInactive] Subscription restored successfully');
+        Alert.alert(
+          'Success',
+          'Your subscription has been restored successfully!',
+          [{ text: 'OK', onPress: () => router.replace('/(tabs)') }]
+        );
+      } else {
+        console.log('[SubscriptionInactive] No purchases found to restore');
+        Alert.alert(
+          'No Purchases Found',
+          'No previous purchases were found to restore.',
+          [{ text: 'OK' }]
+        );
+      }
     } catch (error) {
       console.error('[SubscriptionInactive] Error restoring subscription:', error);
       Alert.alert(
-        t('error'),
-        t('subscriptionRestoreFailed')
+        'Error',
+        'Failed to restore purchases. Please try again.'
       );
     } finally {
       setIsRestoring(false);
@@ -49,6 +60,40 @@ export default function SubscriptionInactiveScreen() {
       router.replace('/auth/welcome');
     } catch (error) {
       console.error('[SubscriptionInactive] Error logging out:', error);
+    }
+  };
+
+  const handleViewPlans = async () => {
+    try {
+      console.log('[SubscriptionInactive] Presenting paywall');
+      
+      // Set user attributes for Superwall
+      if (user) {
+        await superwallService.setUserAttributes({
+          email: user.email,
+          name: user.name,
+          userId: user.id,
+        });
+        
+        // Identify user in Superwall
+        await superwallService.identify(user.id);
+      }
+      
+      // Present paywall
+      const paywallResult = await superwallService.presentPaywall();
+      
+      if (paywallResult) {
+        // User subscribed, navigate to main app
+        console.log('[SubscriptionInactive] User subscribed, navigating to app');
+        router.replace('/(tabs)');
+      } else {
+        // User closed paywall, navigate to locked page
+        console.log('[SubscriptionInactive] User closed paywall, navigating to locked page');
+        router.replace('/subscription-locked');
+      }
+    } catch (error) {
+      console.error('[SubscriptionInactive] Error presenting paywall:', error);
+      Alert.alert('Error', 'Failed to load subscription plans. Please try again.');
     }
   };
 
@@ -80,6 +125,22 @@ export default function SubscriptionInactiveScreen() {
             </View>
 
             <View style={styles.buttonsContainer}>
+              <TouchableOpacity
+                style={styles.viewPlansButton}
+                onPress={handleViewPlans}
+              >
+                <LinearGradient
+                  colors={['#609C72', '#00450D']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.viewPlansButtonGradient}
+                >
+                  <Text style={styles.viewPlansButtonText}>
+                    View Subscription Plans
+                  </Text>
+                </LinearGradient>
+              </TouchableOpacity>
+
               <TouchableOpacity
                 style={[styles.restoreButton, isRestoring && styles.restoreButtonDisabled]}
                 onPress={handleRestore}
@@ -196,6 +257,26 @@ const styles = StyleSheet.create({
   buttonsContainer: {
     width: '100%',
     gap: 16,
+  },
+  viewPlansButton: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  viewPlansButtonGradient: {
+    paddingVertical: 18,
+    paddingHorizontal: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  viewPlansButtonText: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   restoreButton: {
     borderRadius: 16,
