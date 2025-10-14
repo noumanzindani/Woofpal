@@ -204,8 +204,10 @@ function PawTrail({ width, height }: { width: number; height: number }) {
 }
 
 export default function MyJourneyScreen() {
-  const { currentPet } = usePetStore();
-  const { language, t } = useLocalization();
+  const petStore = usePetStore();
+  const { currentPet } = petStore || { currentPet: null };
+  const localization = useLocalization();
+  const { language, t } = localization || { language: 'en', t: (key: string) => key };
   const insets = useSafeAreaInsets();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.98)).current;
