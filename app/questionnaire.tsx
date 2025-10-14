@@ -40,7 +40,7 @@ export default function QuestionnaireScreen() {
   const [selectedDay, setSelectedDay] = useState<number>(new Date().getDate());
 
   const questions: QuestionData[] = [
-    { type: 'intro', headline: t('q1Headline'), text: t('q1Text'), buttonText: t('q1Button'), image: require('@/assets/images/1.png') },
+    { type: 'intro', headline: t('q1Headline'), text: t('q1Text'), buttonText: t('q1Button'), image: require('@/assets/images/dog-training.png') },
     { type: 'single', question: t('q2Question'), options: [t('q2Option1'), t('q2Option2'), t('q2Option3'), t('q2Option4'), t('q2Option5')], image: require('@/assets/images/2.png') },
     { type: 'single', question: t('q3Question'), options: [t('q3Option1'), t('q3Option2'), t('q3Option3'), t('q3Option4'), t('q3Option5'), t('q3Option6')], image: require('@/assets/images/3.png') },
     { type: 'multiple', question: t('q4Question'), options: [t('q4Option1'), t('q4Option2'), t('q4Option3'), t('q4Option4'), t('q4Option5'), t('q4Option6'), t('q4Option7')], multiSelect: true, image: require('@/assets/images/4.png') },
@@ -177,7 +177,7 @@ export default function QuestionnaireScreen() {
 
   const renderIntroPage = () => (
     <View style={styles.pageContainer}>
-      <Image source={currentQuestion.image} style={styles.image} resizeMode="cover" />
+      <Image source={currentQuestion.image} style={styles.image} resizeMode="contain" />
       <View style={styles.contentContainer}>
         <Text style={styles.headline}>{currentQuestion.headline}</Text>
         <Text style={styles.infoText}>{currentQuestion.text}</Text>
@@ -192,7 +192,7 @@ export default function QuestionnaireScreen() {
 
   const renderInfoPage = () => (
     <View style={styles.pageContainer}>
-      <Image source={currentQuestion.image} style={styles.image} resizeMode="cover" />
+      <Image source={currentQuestion.image} style={styles.image} resizeMode="contain" />
       <View style={styles.contentContainer}>
         <Text style={styles.infoTextLarge}>{currentQuestion.text}</Text>
         <TouchableOpacity style={styles.primaryButton} onPress={handleNext}>
@@ -206,7 +206,7 @@ export default function QuestionnaireScreen() {
 
   const renderQuestionPage = () => (
     <View style={styles.pageContainer}>
-      <Image source={currentQuestion.image} style={styles.imageSmall} resizeMode="cover" />
+      <Image source={currentQuestion.image} style={styles.imageSmall} resizeMode="contain" />
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.question}>{currentQuestion.question}</Text>
         {currentQuestion.multiSelect && (
@@ -231,7 +231,7 @@ export default function QuestionnaireScreen() {
 
   const renderTextInputPage = () => (
     <View style={styles.pageContainer}>
-      <Image source={currentQuestion.image} style={styles.imageSmall} resizeMode="cover" />
+      <Image source={currentQuestion.image} style={styles.imageSmall} resizeMode="contain" />
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.question}>{currentQuestion.question}</Text>
         <TextInput
@@ -297,7 +297,7 @@ export default function QuestionnaireScreen() {
 
   const renderDateInputPage = () => (
     <View style={styles.pageContainer}>
-      <Image source={currentQuestion.image} style={styles.imageSmall} resizeMode="cover" />
+      <Image source={currentQuestion.image} style={styles.imageSmall} resizeMode="contain" />
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.question}>{currentQuestion.question}</Text>
         <TouchableOpacity 
@@ -403,7 +403,7 @@ export default function QuestionnaireScreen() {
 
   const renderCommitmentPage = () => (
     <View style={styles.pageContainer}>
-      <Image source={currentQuestion.image} style={styles.image} resizeMode="cover" />
+      <Image source={currentQuestion.image} style={styles.image} resizeMode="contain" />
       <View style={styles.contentContainer}>
         <Text style={styles.infoTextLarge}>{currentQuestion.text}</Text>
         <View style={styles.quoteContainer}>
@@ -437,7 +437,7 @@ export default function QuestionnaireScreen() {
 
   const renderAnimatedPage = () => (
     <Animated.View style={[styles.pageContainer, { opacity: fadeAnim }]}>
-      <Image source={currentQuestion.image} style={styles.image} resizeMode="cover" />
+      <Image source={currentQuestion.image} style={styles.image} resizeMode="contain" />
       <View style={styles.contentContainer}>
         <Text style={styles.animatedTitle}>{currentQuestion.title}</Text>
         <Text style={styles.animatedText}>{currentQuestion.text}</Text>
@@ -452,7 +452,7 @@ export default function QuestionnaireScreen() {
 
   const renderLoadingPage = () => (
     <View style={styles.pageContainer}>
-      <Image source={currentQuestion.image} style={styles.image} resizeMode="cover" />
+      <Image source={currentQuestion.image} style={styles.image} resizeMode="contain" />
       <View style={styles.contentContainer}>
         <Text style={styles.infoTextLarge}>{currentQuestion.text}</Text>
         <View style={styles.loadingContainer}>
@@ -469,7 +469,7 @@ export default function QuestionnaireScreen() {
 
   const renderProfilePage = () => (
     <View style={styles.pageContainer}>
-      <Image source={currentQuestion.image} style={styles.image} resizeMode="cover" />
+      <Image source={currentQuestion.image} style={styles.image} resizeMode="contain" />
       <View style={styles.contentContainer}>
         <Text style={styles.profileTitle}>{currentQuestion.title}</Text>
         <Text style={styles.profileText}>{currentQuestion.text}</Text>
@@ -579,13 +579,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   image: {
-    width: width,
+    width: width * 0.8,
     height: width * 0.6,
     borderRadius: 20,
+    alignSelf: 'center',
   },
   imageSmall: {
-    width: width,
-    height: width * 0.4,
+    width: width * 0.7,
+    height: width * 0.5,
+    alignSelf: 'center',
   },
   contentContainer: {
     flex: 1,
