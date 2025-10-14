@@ -39,6 +39,13 @@
         {
           "origin": "https://rork.com/"
         }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Allow WoofPal to access your calendar to help you track your pet's daily activities and schedule reminders.",
+          "remindersPermission": "Allow WoofPal to access your reminders to help you track your pet's daily activities and schedule reminders."
+        }
       ]
     ],
     "experiments": {

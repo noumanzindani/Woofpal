@@ -8,7 +8,7 @@ import { PetStoreProvider, usePetStore } from "@/hooks/usePetStore";
 import { NavTransitionProvider } from "@/hooks/useNavTransition";
 import { KnowledgeStoreProvider, useKnowledgeStore } from "@/hooks/useKnowledgeStore";
 import { LocalizationProvider, useLocalization } from "@/hooks/useLocalization";
-import { CalendarProvider, useCalendar } from "@/hooks/useCalendarStore";
+// import { CalendarProvider, useCalendar } from "@/hooks/useCalendarStore";
 import { AuthProvider, useAuth } from "@/hooks/useAuthStore";
 import { trpc, trpcClient } from "@/lib/trpc";
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -47,7 +47,7 @@ function AppContent() {
   const { isLoading: localizationLoading } = useLocalization();
   const { isLoading: petStoreLoading } = usePetStore();
   const { isLoading: knowledgeLoading } = useKnowledgeStore();
-  const { loading: calendarLoading } = useCalendar();
+  // const { loading: calendarLoading } = useCalendar();
   const { isLoading: authLoading, isAuthenticated, user } = useAuth();
   const [isReady, setIsReady] = useState(false);
   const [forceReady, setForceReady] = useState(false);
@@ -55,7 +55,7 @@ function AppContent() {
   const router = useRouter();
   const segments = useSegments();
 
-  const isLoading = localizationLoading || petStoreLoading || knowledgeLoading || calendarLoading || authLoading;
+  const isLoading = localizationLoading || petStoreLoading || knowledgeLoading || authLoading;
 
   useEffect(() => {
     const initializeApp = async () => {
@@ -186,11 +186,9 @@ export default function RootLayout() {
         <LocalizationProvider>
           <AuthProvider>
             <PetStoreProvider>
-              <CalendarProvider>
-                <KnowledgeStoreProvider>
-                  <AppContent />
-                </KnowledgeStoreProvider>
-              </CalendarProvider>
+              <KnowledgeStoreProvider>
+                <AppContent />
+              </KnowledgeStoreProvider>
             </PetStoreProvider>
           </AuthProvider>
         </LocalizationProvider>
