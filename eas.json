@@ -7,9 +7,6 @@
       "developmentClient": true,
       "distribution": "internal",
       "node": "20.11.0",
-      "npm": {
-        "cache": false
-      },
       "ios": {
         "resourceClass": "m-medium"
       },
@@ -20,9 +17,6 @@
     "preview": {
       "distribution": "internal",
       "node": "20.11.0",
-      "npm": {
-        "cache": false
-      },
       "ios": {
         "resourceClass": "m-medium"
       },
@@ -32,9 +26,6 @@
     },
     "production": {
       "node": "20.11.0",
-      "npm": {
-        "cache": false
-      },
       "ios": {
         "resourceClass": "m-medium"
       },
