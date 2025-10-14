@@ -19,7 +19,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSCalendarsUsageDescription": "This app needs access to your calendar to help you track your pet's daily activities and schedule reminders.",
-        "NSCalendarsFullAccessUsageDescription": "This app needs full access to your calendar to help you track your pet's daily activities and schedule reminders."
+        "NSCalendarsFullAccessUsageDescription": "This app needs full access to your calendar to help you track your pet's daily activities and schedule reminders.",
+        "NSRemindersUsageDescription": "This app needs access to your reminders to help you track your pet's daily activities and schedule reminders."
       }
     },
     "android": {
