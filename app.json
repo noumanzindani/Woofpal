@@ -17,7 +17,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "app.rork.woofpal",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCalendarsUsageDescription": "This app needs access to your calendar to help you track your pet's daily activities and schedule reminders.",
+        "NSCalendarsFullAccessUsageDescription": "This app needs full access to your calendar to help you track your pet's daily activities and schedule reminders."
       }
     },
     "android": {
