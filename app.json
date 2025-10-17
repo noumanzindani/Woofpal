@@ -39,6 +39,14 @@
         {
           "origin": "https://rork.com/"
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#609C72",
+          "defaultChannel": "default"
+        }
       ]
     ],
     "experiments": {

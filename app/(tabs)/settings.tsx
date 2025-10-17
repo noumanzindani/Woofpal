@@ -170,23 +170,6 @@ export default function SettingsScreen() {
         ])}
 
         {renderSettingsSection('App Settings', [
-          <View key="notifications">
-            <TouchableOpacity style={styles.settingsItem} onPress={() => updateSettings({ notificationsEnabled: !settings.notificationsEnabled })}>
-              <View style={styles.settingsItemLeft}>
-                <Bell color={settings.notificationsEnabled ? Colors.light.tint : Colors.light.dark} size={20} />
-                <Text style={styles.settingsItemText}>{t('notifications')}</Text>
-              </View>
-              <View style={[
-                styles.toggle,
-                { backgroundColor: settings.notificationsEnabled ? Colors.light.tint : '#E5E5E5' }
-              ]}>
-                <View style={[
-                  styles.toggleThumb,
-                  { transform: [{ translateX: settings.notificationsEnabled ? 20 : 2 }] }
-                ]} />
-              </View>
-            </TouchableOpacity>
-          </View>,
           <View key="language">
             {renderSettingsItem(
               Globe,
@@ -195,6 +178,11 @@ export default function SettingsScreen() {
             )}
           </View>,
         ])}
+
+        {/* Notification Settings Section */}
+        <View style={styles.notificationSection}>
+          <NotificationSettingsComponent />
+        </View>
 
         {renderSettingsSection('Legal & Support', [
           <View key="privacy">
@@ -575,5 +563,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     color: '#FFFFFF',
+  },
+  notificationSection: {
+    marginVertical: 16,
   },
 });

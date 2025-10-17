@@ -142,6 +142,26 @@ export const en = {
   logout: "Logout",
   accountSettings: "Account Settings",
   
+  // Notifications
+  dailyTaskReminders: "Daily Task Reminders",
+  streakReminders: "Streak Reminders",
+  reminderTime: "Reminder Time",
+  streakReminderTime: "Streak Reminder Time",
+  notificationSettings: "Notification Settings",
+  enableNotifications: "Enable Notifications",
+  notificationPermissionRequired: "Notification Permission Required",
+  notificationPermissionMessage: "Please enable notifications to receive daily task reminders.",
+  dailyTaskReminderTitle: "🐾 Daily Tasks Reminder",
+  dailyTaskReminderBody: "Don't forget to complete your pet's daily tasks! Walk, feed, train, and provide water.",
+  streakReminderTitle: "🔥 Keep Your Streak Alive!",
+  streakReminderBody: "Complete your daily tasks to maintain your streak and keep your pet happy!",
+  taskCompletedTitle: "✅ Task Completed!",
+  taskCompletedBody: "Great job! You've completed your daily task.",
+  streakMilestoneTitle: "🎉 Amazing Streak!",
+  streakMilestoneBody: "You've maintained your streak! Keep it up!",
+  disabled: "Disabled",
+  selectTime: "Select Time",
+  
   // Common
   save: "Save",
   cancel: "Cancel",

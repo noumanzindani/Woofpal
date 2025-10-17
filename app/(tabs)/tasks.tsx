@@ -24,6 +24,7 @@ import { usePetStore } from '@/hooks/usePetStore';
 import { PetNameHeader } from '@/components/PetNameHeader';
 import { CalendarModal } from '@/components/CalendarModal';
 import { useCalendar, CalendarEvent } from '@/hooks/useCalendarStore';
+import { notificationService } from '@/lib/notifications';
 import Colors from '@/constants/colors';
 
 type DailyKey = 'walk' | 'commands' | 'water' | 'food';
@@ -140,14 +141,35 @@ export default function TasksScreen() {
       const currentValue = getDailyTasks().find(task => task.id === taskId)?.completed || false;
       const nextValue = !currentValue;
       setOptimisticTasks(prev => ({ ...prev, [taskId]: nextValue }));
-      updateDailyTasks({ [taskId]: nextValue, date: optimisticDate } as any).catch((e) => {
-        console.log('Persist daily task failed, reverting', e);
-        setOptimisticTasks(prev => ({ ...prev, [taskId]: currentValue }));
-      });
+      
+      // Update the task
+      await updateDailyTasks({ [taskId]: nextValue, date: optimisticDate } as any);
+      
+      // Send notification if task was completed
+      if (nextValue) {
+        const taskName = t(getDailyTasks().find(task => task.id === taskId)?.titleKey || 'task');
+        await notificationService.scheduleTaskCompletionNotification(taskName);
+        
+        // Check if all tasks are completed for streak milestone
+        const allTasksCompleted = getDailyTasks().every(task => 
+          task.id === taskId ? nextValue : optimisticTasks[task.id]
+        );
+        
+        if (allTasksCompleted) {
+          // Calculate streak (simplified - you might want to implement proper streak tracking)
+          const streakDays = currentPet?.streakDays || 0;
+          if (streakDays > 0 && streakDays % 7 === 0) { // Every 7 days
+            await notificationService.scheduleStreakMilestoneNotification(streakDays);
+          }
+        }
+      }
     } catch (e) {
       console.log('handleTaskToggle error', e);
+      // Revert optimistic update on error
+      const currentValue = getDailyTasks().find(task => task.id === taskId)?.completed || false;
+      setOptimisticTasks(prev => ({ ...prev, [taskId]: currentValue }));
     }
-  }, [currentPet, getDailyTasks, updateDailyTasks, optimisticDate]);
+  }, [currentPet, getDailyTasks, updateDailyTasks, optimisticDate, t, optimisticTasks]);
 
   const renderTaskCard = useCallback((task: DailyTask, index: number) => {
     const IconComponent = task.icon;

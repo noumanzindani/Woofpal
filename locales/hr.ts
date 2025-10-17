@@ -142,6 +142,26 @@ export const hr = {
   logout: "Odjavi se",
   accountSettings: "Postavke Računa",
   
+  // Notifications
+  dailyTaskReminders: "Podsjetnici za Dnevne Zadatke",
+  streakReminders: "Podsjetnici za Niz",
+  reminderTime: "Vrijeme Podsjetnika",
+  streakReminderTime: "Vrijeme Podsjetnika za Niz",
+  notificationSettings: "Postavke Obavijesti",
+  enableNotifications: "Uključi Obavijesti",
+  notificationPermissionRequired: "Potrebna dozvola za obavijesti",
+  notificationPermissionMessage: "Molimo omogućite obavijesti da biste primali podsjetnike za dnevne zadatke.",
+  dailyTaskReminderTitle: "🐾 Podsjetnik za Dnevne Zadatke",
+  dailyTaskReminderBody: "Ne zaboravite završiti dnevne zadatke vašeg ljubimca! Šetnja, hranjenje, trening i voda.",
+  streakReminderTitle: "🔥 Održite Svoj Niz!",
+  streakReminderBody: "Završite dnevne zadatke da održite svoj niz i zadržite ljubimca sretnim!",
+  taskCompletedTitle: "✅ Zadatak Završen!",
+  taskCompletedBody: "Odličan posao! Završili ste svoj dnevni zadatak.",
+  streakMilestoneTitle: "🎉 Nevjerojatan Niz!",
+  streakMilestoneBody: "Održali ste svoj niz! Nastavite tako!",
+  disabled: "Onemogućeno",
+  selectTime: "Odaberite Vrijeme",
+  
   // Common
   save: "Spremi",
   cancel: "Odustani",

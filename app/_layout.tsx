@@ -13,6 +13,7 @@ import { AuthProvider, useAuth } from "@/hooks/useAuthStore";
 import { trpc, trpcClient } from "@/lib/trpc";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { superwallService } from "@/lib/superwall";
+import { notificationService } from "@/lib/notifications";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -57,15 +58,19 @@ function AppContent() {
 
   const isLoading = localizationLoading || petStoreLoading || knowledgeLoading || authLoading;
 
-  useEffect(() => {
-    const initializeApp = async () => {
-      try {
-        // Initialize Superwall
-        await superwallService.initialize();
-        console.log('[AppContent] Superwall initialized');
-      } catch (error) {
-        console.error('[AppContent] Failed to initialize Superwall:', error);
-      }
+        useEffect(() => {
+          const initializeApp = async () => {
+            try {
+              // Initialize Superwall
+              await superwallService.initialize();
+              console.log('[AppContent] Superwall initialized');
+              
+              // Initialize Notifications
+              await notificationService.initialize();
+              console.log('[AppContent] Notifications initialized');
+            } catch (error) {
+              console.error('[AppContent] Failed to initialize services:', error);
+            }
 
       // Check language selection
       try {
