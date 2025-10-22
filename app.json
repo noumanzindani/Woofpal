@@ -48,19 +48,10 @@
           "defaultChannel": "default"
         }
       ],
-      [
-        "expo-calendar",
-        {
-          "calendarPermission": "This app needs access to your calendar to help you track your pet's daily activities and schedule reminders.",
-          "remindersPermission": "This app needs access to your reminders to help you track your pet's daily activities and schedule reminders."
-        }
-      ]
+      "expo-calendar"
     ],
     "experiments": {
       "typedRoutes": true
-    },
-    "env": {
-      "EXPO_PUBLIC_RORK_API_BASE_URL": "http://localhost:3000"
     },
     "extra": {
       "router": {
