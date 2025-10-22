@@ -62,17 +62,35 @@ export class SuperwallService {
   }
 
   private async simulatePaywall(): Promise<boolean> {
-    // This is a temporary simulation for testing
-    console.log('[Superwall] Simulating paywall - user would see subscription options');
+    console.log('[Superwall] SDK not available, showing custom paywall UI');
     
-    // For testing purposes, we'll simulate a user choice
-    // In a real app, you'd show a custom paywall UI
+    // Show a custom paywall UI using React Native Alert
     return new Promise((resolve) => {
-      // Simulate a brief delay like a real paywall
-      setTimeout(() => {
-        console.log('[Superwall] Simulated paywall closed - user subscribed');
-        resolve(true); // Simulate successful subscription for testing
-      }, 1000);
+      const { Alert } = require('react-native');
+      
+      Alert.alert(
+        '🎉 Subscribe to WoofPal Premium',
+        'Get unlimited access to all features:\n\n• Unlimited pet care tips\n• Advanced training programs\n• Priority support\n• Ad-free experience',
+        [
+          {
+            text: 'Close',
+            style: 'cancel',
+            onPress: () => {
+              console.log('[Superwall] User closed paywall');
+              resolve(false);
+            }
+          },
+          {
+            text: 'Subscribe Now',
+            style: 'default',
+            onPress: () => {
+              console.log('[Superwall] User subscribed via custom paywall');
+              resolve(true);
+            }
+          }
+        ],
+        { cancelable: false }
+      );
     });
   }
 
@@ -97,9 +115,28 @@ export class SuperwallService {
   }
 
   private async simulateRestorePurchases(): Promise<boolean> {
-    console.log('[Superwall] Simulating restore purchases');
-    // For testing, simulate that no purchases were found
-    return false;
+    console.log('[Superwall] SDK not available, simulating restore purchases');
+    
+    // Show a custom restore purchases UI
+    return new Promise((resolve) => {
+      const { Alert } = require('react-native');
+      
+      Alert.alert(
+        'Restore Purchases',
+        'Checking for previous purchases...',
+        [
+          {
+            text: 'No Purchases Found',
+            style: 'default',
+            onPress: () => {
+              console.log('[Superwall] No purchases found');
+              resolve(false);
+            }
+          }
+        ],
+        { cancelable: false }
+      );
+    });
   }
 
   public async setUserAttributes(attributes: Record<string, any>): Promise<void> {
