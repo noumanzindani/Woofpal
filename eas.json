@@ -7,9 +7,10 @@
       "developmentClient": true,
       "distribution": "internal",
       "node": "20.11.0",
-      "env": {
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true"
-      },
+            "env": {
+              "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+              "EAS_SKIP_AUTO_FINGERPRINT": "1"
+            },
       "ios": {
         "resourceClass": "m-medium"
       },
@@ -20,9 +21,10 @@
     "preview": {
       "distribution": "internal",
       "node": "20.11.0",
-      "env": {
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true"
-      },
+            "env": {
+              "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+              "EAS_SKIP_AUTO_FINGERPRINT": "1"
+            },
       "ios": {
         "resourceClass": "m-medium"
       },
@@ -32,9 +34,10 @@
     },
     "production": {
       "node": "20.11.0",
-      "env": {
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true"
-      },
+            "env": {
+              "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+              "EAS_SKIP_AUTO_FINGERPRINT": "1"
+            },
       "ios": {
         "resourceClass": "m-medium"
       },
