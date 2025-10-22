@@ -5,6 +5,15 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Edge function URLs
+export const EDGE_FUNCTION_URLS = {
+  CREATE_USER: `${SUPABASE_URL}/functions/v1/create-user`,
+  DELETE_USER: `${SUPABASE_URL}/functions/v1/delete-user`,
+  GET_SUBSCRIPTION_STATUS: `${SUPABASE_URL}/functions/v1/get-subscription-status`,
+  UPDATE_SUBSCRIPTION: `${SUPABASE_URL}/functions/v1/update-subscription`,
+  WEBHOOK_HANDLER: `${SUPABASE_URL}/functions/v1/webhook-handler`
+};
+
 export interface User {
   id: string;
   name: string;

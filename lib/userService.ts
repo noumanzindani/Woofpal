@@ -1,4 +1,4 @@
-import { supabase, User, CreateUserData, UpdateUserData } from './supabase';
+import { supabase, User, CreateUserData, UpdateUserData, EDGE_FUNCTION_URLS } from './supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const USER_ID_KEY = 'user_id';
@@ -9,35 +9,40 @@ class UserService {
   private isPolling = false;
 
   /**
-   * Create a new user account in Supabase
+   * Create a new user account in Supabase using edge function
    */
   async createUser(userData: CreateUserData): Promise<User | null> {
     try {
       console.log('[UserService] Creating user:', userData.email);
       
-      const { data, error } = await supabase
-        .from('users')
-        .insert([{
+      const response = await fetch(EDGE_FUNCTION_URLS.CREATE_USER, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${supabase.supabaseKey}`
+        },
+        body: JSON.stringify({
           name: userData.name,
           email: userData.email,
           password: userData.password,
           subscription_status: userData.subscription_status || 'inactive',
           subscription_type: userData.subscription_type || null
-        }])
-        .select()
-        .single();
+        })
+      });
 
-      if (error) {
-        console.error('[UserService] Error creating user:', error);
-        throw error;
+      const result = await response.json();
+
+      if (!response.ok) {
+        console.error('[UserService] Error creating user:', result.error);
+        throw new Error(result.error || 'Failed to create user');
       }
 
       // Store user ID locally
-      await AsyncStorage.setItem(USER_ID_KEY, data.id);
-      await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, data.subscription_status);
+      await AsyncStorage.setItem(USER_ID_KEY, result.user.id);
+      await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, result.user.subscription_status);
 
-      console.log('[UserService] User created successfully:', data.id);
-      return data;
+      console.log('[UserService] User created successfully:', result.user.id);
+      return result.user;
     } catch (error) {
       console.error('[UserService] Failed to create user:', error);
       return null;
@@ -120,20 +125,28 @@ class UserService {
   }
 
   /**
-   * Delete user account
+   * Delete user account using edge function
    */
   async deleteUser(userId: string): Promise<boolean> {
     try {
       console.log('[UserService] Deleting user:', userId);
       
-      const { error } = await supabase
-        .from('users')
-        .delete()
-        .eq('id', userId);
+      const response = await fetch(EDGE_FUNCTION_URLS.DELETE_USER, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${supabase.supabaseKey}`
+        },
+        body: JSON.stringify({
+          user_id: userId
+        })
+      });
 
-      if (error) {
-        console.error('[UserService] Error deleting user:', error);
-        throw error;
+      const result = await response.json();
+
+      if (!response.ok) {
+        console.error('[UserService] Error deleting user:', result.error);
+        throw new Error(result.error || 'Failed to delete user');
       }
 
       // Clear local storage
@@ -152,7 +165,7 @@ class UserService {
   }
 
   /**
-   * Get subscription status for current user
+   * Get subscription status for current user using edge function
    */
   async getSubscriptionStatus(): Promise<'active' | 'inactive' | null> {
     try {
@@ -161,15 +174,28 @@ class UserService {
         return null;
       }
 
-      const user = await this.getUserById(userId);
-      if (!user) {
+      const response = await fetch(EDGE_FUNCTION_URLS.GET_SUBSCRIPTION_STATUS, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${supabase.supabaseKey}`
+        },
+        body: JSON.stringify({
+          user_id: userId
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        console.error('[UserService] Error getting subscription status:', result.error);
         return null;
       }
 
       // Update local storage
-      await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, user.subscription_status);
+      await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, result.user.subscription_status);
 
-      return user.subscription_status;
+      return result.user.subscription_status;
     } catch (error) {
       console.error('[UserService] Failed to get subscription status:', error);
       return null;
@@ -177,7 +203,7 @@ class UserService {
   }
 
   /**
-   * Update subscription status
+   * Update subscription status using edge function
    */
   async updateSubscriptionStatus(
     userId: string, 
@@ -187,13 +213,27 @@ class UserService {
     try {
       console.log('[UserService] Updating subscription status:', userId, status, subscriptionType);
       
-      const updateData: UpdateUserData = {
-        subscription_status: status,
-        subscription_type: subscriptionType
-      };
+      const response = await fetch(EDGE_FUNCTION_URLS.UPDATE_SUBSCRIPTION, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${supabase.supabaseKey}`
+        },
+        body: JSON.stringify({
+          user_id: userId,
+          subscription_status: status,
+          subscription_type: subscriptionType
+        })
+      });
 
-      const result = await this.updateUser(userId, updateData);
-      return result !== null;
+      const result = await response.json();
+
+      if (!response.ok) {
+        console.error('[UserService] Error updating subscription status:', result.error);
+        return false;
+      }
+
+      return result.success;
     } catch (error) {
       console.error('[UserService] Failed to update subscription status:', error);
       return false;
