@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 import { useLocalization } from '@/hooks/useLocalization';
 import { useAuth } from '@/hooks/useAuthStore';
-import { trpc } from '@/lib/trpc';
+import { userService } from '@/lib/userService';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -15,8 +15,6 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-
-  const loginMutation = trpc.auth.login.useMutation();
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -27,7 +25,7 @@ export default function LoginScreen() {
     setIsLoading(true);
     try {
       console.log('[Login] Attempting login for:', email);
-      const result = await loginMutation.mutateAsync({ email, password });
+      const result = await userService.loginUser(email, password);
       console.log('[Login] Login successful:', result);
 
       await login(result);

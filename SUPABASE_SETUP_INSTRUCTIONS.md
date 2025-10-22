@@ -71,16 +71,6 @@
    - Paste it into the function editor
    - Click "Deploy"
 
-### **Function 6: Tester Login**
-1. **Create New Function**
-   - **Name**: `tester-login`
-   - **Description**: "Login as tester account with active subscription"
-
-2. **Deploy Function**
-   - Copy the content from `supabase-edge-functions/tester-login.ts`
-   - Paste it into the function editor
-   - Click "Deploy"
-
 ## 🔗 **STEP 3: UPDATE APP TO USE EDGE FUNCTIONS**
 
 After deploying the functions, you'll need to update your app to use them:
@@ -106,8 +96,7 @@ const EDGE_FUNCTION_URLS = {
 ### **Test Database Table**
 1. Go to "Table Editor" in Supabase
 2. Select the `users` table
-3. You should see the tester account: `tester@woofpal.com`
-4. Try inserting a test record manually
+3. Try inserting a test record manually
 
 ### **Test Edge Functions**
 1. Go to "Edge Functions" in Supabase
@@ -115,19 +104,11 @@ const EDGE_FUNCTION_URLS = {
 3. Use the "Invoke" tab to test with sample data
 
 ### **Test from App**
-1. **Test Tester Account**: Click "🔑 Login as Tester" button
-2. **Test Regular Flow**: Use the "Skip Questionnaire" button
-3. **Test Account Creation**: Create a new account
-4. **Test Database**: Check if users appear in Supabase database
-5. **Test Subscription Polling**: Verify 1-minute monitoring works
-6. **Test Account Deletion**: Delete account from settings
-
-### **Tester Account Details**
-- **Email**: `tester@woofpal.com`
-- **Password**: `tester123`
-- **Subscription**: Always `active`
-- **Type**: `premium`
-- **ID**: `00000000-0000-0000-0000-000000000001`
+1. Use the "Skip Questionnaire" button
+2. Create a new account
+3. Check if user appears in Supabase database
+4. Test subscription status polling
+5. Test account deletion
 
 ## 🔧 **STEP 5: WEBHOOK CONFIGURATION**
 

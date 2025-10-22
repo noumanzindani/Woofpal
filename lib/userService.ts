@@ -1,4 +1,4 @@
-import { supabase, User, CreateUserData, UpdateUserData, EDGE_FUNCTION_URLS, TESTER_ACCOUNT } from './supabase';
+import { supabase, User, CreateUserData, UpdateUserData, EDGE_FUNCTION_URLS } from './supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const USER_ID_KEY = 'user_id';
@@ -69,6 +69,44 @@ class UserService {
     } catch (error) {
       console.error('[UserService] Failed to fetch user:', error);
       return null;
+    }
+  }
+
+  /**
+   * Login user using edge function
+   */
+  async loginUser(email: string, password: string): Promise<User | null> {
+    try {
+      console.log('[UserService] Logging in user:', email);
+      
+      const response = await fetch(EDGE_FUNCTION_URLS.LOGIN_USER, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${supabase.supabaseKey}`
+        },
+        body: JSON.stringify({
+          email,
+          password
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        console.error('[UserService] Error logging in user:', result.error);
+        throw new Error(result.error || 'Login failed');
+      }
+
+      // Store user ID locally
+      await AsyncStorage.setItem(USER_ID_KEY, result.user.id);
+      await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, result.user.subscription_status);
+
+      console.log('[UserService] User logged in successfully:', result.user.id);
+      return result.user;
+    } catch (error) {
+      console.error('[UserService] Failed to login user:', error);
+      throw error;
     }
   }
 
@@ -312,57 +350,6 @@ class UserService {
       console.log('[UserService] User signed out');
     } catch (error) {
       console.error('[UserService] Error signing out:', error);
-    }
-  }
-
-  /**
-   * Login as tester account (for testing purposes)
-   */
-  async loginAsTester(): Promise<User | null> {
-    try {
-      console.log('[UserService] Logging in as tester account');
-      
-      const response = await fetch(EDGE_FUNCTION_URLS.TESTER_LOGIN, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${supabase.supabaseKey}`
-        },
-        body: JSON.stringify({
-          email: TESTER_ACCOUNT.EMAIL,
-          password: TESTER_ACCOUNT.PASSWORD
-        })
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        console.error('[UserService] Error logging in as tester:', result.error);
-        return null;
-      }
-
-      // Store tester account data locally
-      await AsyncStorage.setItem(USER_ID_KEY, result.user.id);
-      await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, result.user.subscription_status);
-
-      console.log('[UserService] Tester login successful:', result.user.id);
-      return result.user;
-    } catch (error) {
-      console.error('[UserService] Failed to login as tester:', error);
-      return null;
-    }
-  }
-
-  /**
-   * Check if current user is tester account
-   */
-  async isTesterAccount(): Promise<boolean> {
-    try {
-      const userId = await AsyncStorage.getItem(USER_ID_KEY);
-      return userId === TESTER_ACCOUNT.ID;
-    } catch (error) {
-      console.error('[UserService] Error checking if tester account:', error);
-      return false;
     }
   }
 }

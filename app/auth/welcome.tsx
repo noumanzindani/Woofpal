@@ -5,43 +5,17 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalization } from '@/hooks/useLocalization';
 import { useAuth } from '@/hooks/useAuthStore';
-import { userService } from '@/lib/userService';
 
 export default function WelcomeScreen() {
   const router = useRouter();
   const { t } = useLocalization();
-  const { isAuthenticated, user, login } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   useEffect(() => {
     if (isAuthenticated && user?.hasActiveSubscription) {
       router.replace('/(tabs)');
     }
   }, [isAuthenticated, user]);
-
-  const handleTesterLogin = async () => {
-    try {
-      console.log('[Welcome] Logging in as tester account...');
-      const testerUser = await userService.loginAsTester();
-      
-      if (testerUser) {
-        // Create a mock user object for the auth system
-        const mockUser = {
-          id: testerUser.id,
-          email: testerUser.email,
-          name: testerUser.name,
-          hasActiveSubscription: true
-        };
-        
-        await login(mockUser);
-        console.log('[Welcome] Tester login successful, navigating to app');
-        router.replace('/(tabs)');
-      } else {
-        console.error('[Welcome] Tester login failed');
-      }
-    } catch (error) {
-      console.error('[Welcome] Tester login error:', error);
-    }
-  };
 
   return (
     <View style={styles.container}>
@@ -88,16 +62,6 @@ export default function WelcomeScreen() {
               >
                 <Text style={styles.testButtonText}>
                   🧪 Skip Questionnaire (Test)
-                </Text>
-              </TouchableOpacity>
-
-              {/* TESTER LOGIN BUTTON */}
-              <TouchableOpacity
-                style={styles.testerButton}
-                onPress={handleTesterLogin}
-              >
-                <Text style={styles.testerButtonText}>
-                  🔑 Login as Tester (Active Subscription)
                 </Text>
               </TouchableOpacity>
 
@@ -206,21 +170,6 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   testButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
-  },
-  testerButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    backgroundColor: '#4CAF50',
-    borderWidth: 2,
-    borderColor: '#4CAF50',
-    alignItems: 'center',
-    marginVertical: 8,
-  },
-  testerButtonText: {
     fontSize: 16,
     fontWeight: '600',
     color: '#FFFFFF',

@@ -9,17 +9,10 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 export const EDGE_FUNCTION_URLS = {
   CREATE_USER: `${SUPABASE_URL}/functions/v1/create-user`,
   DELETE_USER: `${SUPABASE_URL}/functions/v1/delete-user`,
+  LOGIN_USER: `${SUPABASE_URL}/functions/v1/login-user`,
   GET_SUBSCRIPTION_STATUS: `${SUPABASE_URL}/functions/v1/get-subscription-status`,
   UPDATE_SUBSCRIPTION: `${SUPABASE_URL}/functions/v1/update-subscription`,
-  WEBHOOK_HANDLER: `${SUPABASE_URL}/functions/v1/webhook-handler`,
-  TESTER_LOGIN: `${SUPABASE_URL}/functions/v1/tester-login`
-};
-
-// Tester account credentials
-export const TESTER_ACCOUNT = {
-  EMAIL: 'tester@woofpal.com',
-  PASSWORD: 'tester123',
-  ID: '00000000-0000-0000-0000-000000000001'
+  WEBHOOK_HANDLER: `${SUPABASE_URL}/functions/v1/webhook-handler`
 };
 
 export interface User {

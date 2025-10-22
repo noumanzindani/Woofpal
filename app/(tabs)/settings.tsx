@@ -220,10 +220,10 @@ export default function SettingsScreen() {
           </View>,
         ])}
 
-        {/* Notification Settings Section */}
-        <View style={styles.notificationSection}>
+        {/* Notification Settings Section - Temporarily disabled */}
+        {/* <View style={styles.notificationSection}>
           <NotificationSettingsComponent />
-        </View>
+        </View> */}
 
         {renderSettingsSection('Legal & Support', [
           <View key="privacy">
