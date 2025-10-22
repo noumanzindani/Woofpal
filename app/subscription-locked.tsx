@@ -158,6 +158,22 @@ export default function SubscriptionLockedScreen() {
               <LogOut size={24} color="#FFFFFF" />
               <Text style={styles.tertiaryButtonText}>Sign Out</Text>
             </TouchableOpacity>
+
+            {/* TEST BUTTON */}
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: '#FF6B6B', marginTop: 16 }]}
+              onPress={async () => {
+                console.log('[TEST] Test paywall button pressed');
+                try {
+                  const result = await superwallService.presentPaywall();
+                  console.log('[TEST] Test paywall result:', result);
+                } catch (error) {
+                  console.error('[TEST] Test paywall error:', error);
+                }
+              }}
+            >
+              <Text style={styles.primaryButtonText}>🧪 TEST PAYWALL</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </LinearGradient>
