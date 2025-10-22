@@ -5,7 +5,7 @@ const USER_ID_KEY = 'user_id';
 const SUBSCRIPTION_STATUS_KEY = 'subscription_status';
 
 class UserService {
-  private subscriptionPollingInterval: NodeJS.Timeout | null = null;
+  private subscriptionPollingInterval: ReturnType<typeof setInterval> | null = null;
   private isPolling = false;
 
   /**
