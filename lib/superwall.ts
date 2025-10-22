@@ -38,9 +38,9 @@ export class SuperwallService {
         await this.initialize();
       }
 
-      const result = await Superwall.register(CAMPAIGN_TRIGGER);
+      const result = await Superwall.present(CAMPAIGN_TRIGGER);
       console.log('Paywall presentation result:', result);
-      return result;
+      return result.didPurchase;
     } catch (error) {
       console.error('Failed to present paywall:', error);
       return false;
@@ -55,7 +55,7 @@ export class SuperwallService {
 
       const result = await Superwall.restorePurchases();
       console.log('Restore purchases result:', result);
-      return result;
+      return result.restored;
     } catch (error) {
       console.error('Failed to restore purchases:', error);
       return false;
