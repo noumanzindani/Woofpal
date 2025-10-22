@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 import { useLocalization } from '@/hooks/useLocalization';
 import { useAuth } from '@/hooks/useAuthStore';
-import { trpc } from '@/lib/trpc';
 import { superwallService } from '@/lib/superwall';
 import { userService } from '@/lib/userService';
 
@@ -19,8 +18,6 @@ export default function SignupScreen() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-
-  const signupMutation = trpc.auth.signup.useMutation();
 
   const handleSignup = async () => {
     if (!email || !password) {
@@ -51,12 +48,13 @@ export default function SignupScreen() {
 
       console.log('[Signup] User created in Supabase:', supabaseUser.id);
 
-      // Also create user in tRPC backend (if needed for other functionality)
-      const result = await signupMutation.mutateAsync({ 
-        email, 
-        password,
-        name: name || undefined,
-      });
+      // Use Supabase user data directly (no tRPC needed)
+      const result = {
+        id: supabaseUser.id,
+        name: supabaseUser.name,
+        email: supabaseUser.email,
+        hasActiveSubscription: supabaseUser.subscription_status === 'active'
+      };
       console.log('[Signup] Signup successful:', result);
 
       await login(result);
