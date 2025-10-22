@@ -47,6 +47,13 @@
           "color": "#609C72",
           "defaultChannel": "default"
         }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "This app needs access to your calendar to help you track your pet's daily activities and schedule reminders.",
+          "remindersPermission": "This app needs access to your reminders to help you track your pet's daily activities and schedule reminders."
+        }
       ]
     ],
     "experiments": {
