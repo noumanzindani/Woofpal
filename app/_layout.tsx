@@ -14,6 +14,7 @@ import { trpc, trpcClient } from "@/lib/trpc";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { superwallService } from "@/lib/superwall";
 import { notificationService } from "@/lib/notifications";
+import { userService } from "@/lib/userService";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -116,6 +117,34 @@ function AppContent() {
 
     return () => clearTimeout(timeout);
   }, [isReady]);
+
+  // Subscription status polling effect
+  useEffect(() => {
+    if (!isAuthenticated || !user) {
+      return;
+    }
+
+    console.log('[AppContent] Starting subscription status polling for user:', user.id);
+    
+    const handleSubscriptionStatusChange = (status: 'active' | 'inactive') => {
+      console.log('[AppContent] Subscription status changed:', status);
+      
+      if (status === 'inactive') {
+        // User lost subscription, redirect to locked page
+        console.log('[AppContent] User subscription expired, redirecting to locked page');
+        router.replace('/subscription-locked');
+      }
+    };
+
+    // Start polling subscription status
+    userService.startSubscriptionPolling(handleSubscriptionStatusChange);
+
+    // Cleanup on unmount
+    return () => {
+      console.log('[AppContent] Stopping subscription status polling');
+      userService.stopSubscriptionPolling();
+    };
+  }, [isAuthenticated, user, router]);
 
   useEffect(() => {
     if (!isReady && !forceReady) return;

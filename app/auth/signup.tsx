@@ -8,6 +8,7 @@ import { useLocalization } from '@/hooks/useLocalization';
 import { useAuth } from '@/hooks/useAuthStore';
 import { trpc } from '@/lib/trpc';
 import { superwallService } from '@/lib/superwall';
+import { userService } from '@/lib/userService';
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -35,6 +36,22 @@ export default function SignupScreen() {
     setIsLoading(true);
     try {
       console.log('[Signup] Attempting signup for:', email);
+      
+      // Create user in Supabase first
+      const supabaseUser = await userService.createUser({
+        name: name || email.split('@')[0], // Use email prefix if no name provided
+        email,
+        password,
+        subscription_status: 'inactive' // Default to inactive
+      });
+
+      if (!supabaseUser) {
+        throw new Error('Failed to create user in database');
+      }
+
+      console.log('[Signup] User created in Supabase:', supabaseUser.id);
+
+      // Also create user in tRPC backend (if needed for other functionality)
       const result = await signupMutation.mutateAsync({ 
         email, 
         password,
@@ -64,7 +81,8 @@ export default function SignupScreen() {
         const paywallResult = await superwallService.presentPaywall();
         
         if (paywallResult) {
-          // User subscribed, navigate to main app
+          // User subscribed, update Supabase subscription status
+          await userService.updateSubscriptionStatus(supabaseUser.id, 'active');
           console.log('[Signup] User subscribed, navigating to app');
           router.replace('/(tabs)');
         } else {

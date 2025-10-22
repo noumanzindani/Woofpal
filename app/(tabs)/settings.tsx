@@ -32,6 +32,7 @@ import { useCalendar } from '@/hooks/useCalendarStore';
 import { useAuth } from '@/hooks/useAuthStore';
 import { router } from 'expo-router';
 import Colors from '@/constants/colors';
+import { userService } from '@/lib/userService';
 
 export default function SettingsScreen() {
   const { t, language, changeLanguage } = useLocalization();
@@ -73,6 +74,46 @@ export default function SettingsScreen() {
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Delete', style: 'destructive', onPress: () => deletePet(petId) }
+      ]
+    );
+  };
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Delete Account',
+      'Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently removed.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Delete Account', 
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              console.log('[Settings] Deleting user account...');
+              
+              // Get current user to get their ID
+              const currentUser = await userService.getCurrentUser();
+              if (!currentUser) {
+                Alert.alert('Error', 'User not found. Please try again.');
+                return;
+              }
+
+              // Delete user from Supabase
+              const success = await userService.deleteUser(currentUser.id);
+              if (success) {
+                // Logout and redirect to welcome
+                await logout();
+                router.replace('/auth/welcome');
+                Alert.alert('Account Deleted', 'Your account has been successfully deleted.');
+              } else {
+                Alert.alert('Error', 'Failed to delete account. Please try again.');
+              }
+            } catch (error) {
+              console.error('[Settings] Error deleting account:', error);
+              Alert.alert('Error', 'Failed to delete account. Please try again.');
+            }
+          }
+        }
       ]
     );
   };
@@ -252,6 +293,15 @@ export default function SettingsScreen() {
                   [{ text: 'OK' }]
                 );
               }
+            )}
+          </View>,
+          <View key="deleteAccount">
+            {renderSettingsItem(
+              Trash2,
+              'Delete Account',
+              handleDeleteAccount,
+              true,
+              '#EF4444'
             )}
           </View>,
           <View key="logout">

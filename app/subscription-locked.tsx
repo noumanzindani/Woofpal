@@ -13,6 +13,7 @@ import { useRouter } from 'expo-router';
 import { useLocalization } from '@/hooks/useLocalization';
 import { useAuth } from '@/hooks/useAuthStore';
 import { superwallService } from '@/lib/superwall';
+import { userService } from '@/lib/userService';
 
 export default function SubscriptionLockedScreen() {
   const router = useRouter();
@@ -44,13 +45,39 @@ export default function SubscriptionLockedScreen() {
 
   const handleRestorePurchases = async () => {
     try {
-      const success = await superwallService.restorePurchases();
-      if (success) {
+      console.log('[SubscriptionLocked] Checking subscription status...');
+      
+      // First check Supabase subscription status
+      const subscriptionStatus = await userService.getSubscriptionStatus();
+      console.log('[SubscriptionLocked] Current subscription status:', subscriptionStatus);
+      
+      if (subscriptionStatus === 'active') {
         Alert.alert(
           'Success',
-          'Your purchases have been restored successfully!',
+          'Your subscription is active! Welcome back!',
           [{ text: 'OK', onPress: () => router.replace('/(tabs)') }]
         );
+        return;
+      }
+      
+      // If not active, try to restore purchases through Superwall
+      const success = await superwallService.restorePurchases();
+      if (success) {
+        // Check subscription status again after restore
+        const newStatus = await userService.getSubscriptionStatus();
+        if (newStatus === 'active') {
+          Alert.alert(
+            'Success',
+            'Your purchases have been restored successfully!',
+            [{ text: 'OK', onPress: () => router.replace('/(tabs)') }]
+          );
+        } else {
+          Alert.alert(
+            'No Active Subscription',
+            'No active subscription found. Please subscribe to continue.',
+            [{ text: 'OK' }]
+          );
+        }
       } else {
         Alert.alert(
           'No Purchases Found',
@@ -68,7 +95,12 @@ export default function SubscriptionLockedScreen() {
     try {
       const success = await superwallService.presentPaywall();
       if (success) {
-        // User subscribed, redirect to main app
+        // User subscribed, update Supabase subscription status
+        const currentUser = await userService.getCurrentUser();
+        if (currentUser) {
+          await userService.updateSubscriptionStatus(currentUser.id, 'active');
+        }
+        // Redirect to main app
         router.replace('/(tabs)');
       }
       // If user closes paywall, they stay on this locked page
