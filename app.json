@@ -48,13 +48,7 @@
           "defaultChannel": "default"
         }
       ],
-      "expo-calendar",
-      [
-        "@superwall/react-native-superwall",
-        {
-          "iosApiKey": "pk_aHaQlcW2FDrxwJPlaleL-"
-        }
-      ]
+      "expo-calendar"
     ],
     "experiments": {
       "typedRoutes": true

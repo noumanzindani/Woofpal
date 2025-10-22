@@ -30,11 +30,12 @@ export class SuperwallService {
         return;
       }
 
+      // Initialize Superwall with the API key
       await Superwall.configure(SUPERWALL_API_KEY);
       this.isInitialized = true;
-      console.log('Superwall initialized successfully');
+      console.log('[Superwall] Initialized successfully with API key:', SUPERWALL_API_KEY);
     } catch (error) {
-      console.error('Failed to initialize Superwall, using fallback mode:', error);
+      console.error('[Superwall] Failed to initialize, using fallback mode:', error);
       this.isInitialized = true; // Mark as initialized to use fallbacks
     }
   }
