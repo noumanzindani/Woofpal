@@ -93,7 +93,9 @@ export default function SubscriptionLockedScreen() {
 
   const handleViewPlans = async () => {
     try {
+      console.log('[SubscriptionLocked] View Plans button pressed');
       const success = await superwallService.presentPaywall();
+      console.log('[SubscriptionLocked] Paywall result:', success);
       if (success) {
         // User subscribed, update Supabase subscription status
         const currentUser = await userService.getCurrentUser();

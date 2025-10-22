@@ -41,8 +41,10 @@ export class SuperwallService {
   }
 
   public async presentPaywall(): Promise<boolean> {
+    console.log('[Superwall] presentPaywall called');
     try {
       if (!this.isInitialized) {
+        console.log('[Superwall] Not initialized, initializing...');
         await this.initialize();
       }
 
@@ -52,11 +54,12 @@ export class SuperwallService {
         return await this.simulatePaywall();
       }
 
+      console.log('[Superwall] Presenting real paywall with trigger:', CAMPAIGN_TRIGGER);
       const result = await Superwall.present(CAMPAIGN_TRIGGER);
-      console.log('Paywall presentation result:', result);
+      console.log('[Superwall] Paywall presentation result:', result);
       return result.didPurchase;
     } catch (error) {
-      console.error('Failed to present paywall, using fallback:', error);
+      console.error('[Superwall] Failed to present paywall, using fallback:', error);
       return await this.simulatePaywall();
     }
   }
