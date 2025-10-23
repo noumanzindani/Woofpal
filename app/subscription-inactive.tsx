@@ -7,6 +7,7 @@ import { useLocalization } from '@/hooks/useLocalization';
 import { useAuth } from '@/hooks/useAuthStore';
 import { useRouter } from 'expo-router';
 import { superwallService } from '@/lib/superwall';
+import { userService } from '@/lib/userService';
 
 export default function SubscriptionInactiveScreen() {
   const { t } = useLocalization();
@@ -19,10 +20,34 @@ export default function SubscriptionInactiveScreen() {
     try {
       console.log('[SubscriptionInactive] Attempting to restore subscription');
       
+      // First check current subscription status in Supabase
+      if (user) {
+        const currentStatus = await userService.getSubscriptionStatus();
+        console.log('[SubscriptionInactive] Current subscription status:', currentStatus);
+        
+        if (currentStatus === 'active') {
+          console.log('[SubscriptionInactive] Subscription already active in database');
+          Alert.alert(
+            'Success',
+            'Your subscription is already active!',
+            [{ text: 'OK', onPress: () => router.replace('/(tabs)') }]
+          );
+          return;
+        }
+      }
+      
+      // Try to restore purchases through Superwall
       const success = await superwallService.restorePurchases();
       
       if (success) {
-        console.log('[SubscriptionInactive] Subscription restored successfully');
+        console.log('[SubscriptionInactive] Superwall restore successful');
+        
+        // Update subscription status in Supabase
+        if (user) {
+          await userService.updateSubscriptionStatus(user.id, 'active');
+          console.log('[SubscriptionInactive] Updated subscription status in Supabase');
+        }
+        
         Alert.alert(
           'Success',
           'Your subscription has been restored successfully!',
@@ -32,7 +57,7 @@ export default function SubscriptionInactiveScreen() {
         console.log('[SubscriptionInactive] No purchases found to restore');
         Alert.alert(
           'No Purchases Found',
-          'No previous purchases were found to restore.',
+          'No previous purchases were found to restore. If you believe this is an error, please contact support.',
           [{ text: 'OK' }]
         );
       }
@@ -40,7 +65,7 @@ export default function SubscriptionInactiveScreen() {
       console.error('[SubscriptionInactive] Error restoring subscription:', error);
       Alert.alert(
         'Error',
-        'Failed to restore purchases. Please try again.'
+        'Failed to restore purchases. Please try again or contact support if the problem persists.'
       );
     } finally {
       setIsRestoring(false);
@@ -83,8 +108,15 @@ export default function SubscriptionInactiveScreen() {
       const paywallResult = await superwallService.presentPaywall();
       
       if (paywallResult) {
-        // User subscribed, navigate to main app
-        console.log('[SubscriptionInactive] User subscribed, navigating to app');
+        // User subscribed, update Supabase and navigate to main app
+        console.log('[SubscriptionInactive] User subscribed, updating database');
+        
+        if (user) {
+          await userService.updateSubscriptionStatus(user.id, 'active');
+          console.log('[SubscriptionInactive] Updated subscription status in Supabase');
+        }
+        
+        console.log('[SubscriptionInactive] Navigating to app');
         router.replace('/(tabs)');
       } else {
         // User closed paywall, stay on this page
