@@ -49,7 +49,7 @@ function AppContent() {
   const { isLoading: petStoreLoading } = usePetStore();
   const { isLoading: knowledgeLoading } = useKnowledgeStore();
   const { loading: calendarLoading } = useCalendar();
-  const { isLoading: authLoading, isAuthenticated, user } = useAuth();
+  const { isLoading: authLoading, isAuthenticated, user, updateSubscription } = useAuth();
   const [isReady, setIsReady] = useState(false);
   const [forceReady, setForceReady] = useState(false);
   const [languageSelected, setLanguageSelected] = useState<boolean | null>(null);
@@ -129,9 +129,18 @@ function AppContent() {
       console.log('[AppContent] Subscription status changed:', status);
       
       if (status === 'inactive') {
-        // User lost subscription, redirect to locked page
-        console.log('[AppContent] User subscription expired, redirecting to locked page');
+        // User lost subscription, update auth store and redirect to locked page
+        console.log('[AppContent] User subscription expired, updating auth store and redirecting to locked page');
+        
+        // Update the local auth store to reflect the inactive subscription
+        updateSubscription(false);
+        
+        // Redirect to subscription page
         router.replace('/subscription-inactive');
+      } else if (status === 'active') {
+        // User gained subscription, update auth store
+        console.log('[AppContent] User subscription activated, updating auth store');
+        updateSubscription(true);
       }
     };
 
@@ -184,6 +193,15 @@ function AppContent() {
       if (!inSubscriptionInactive && !inAuthGroup) {
         console.log('[AppContent] User authenticated but no subscription, redirecting to subscription page');
         router.replace('/subscription-inactive');
+      }
+    } else if (isAuthenticated && user?.hasActiveSubscription) {
+      // User has active subscription, ensure they're not on subscription page
+      if (inSubscriptionInactive) {
+        console.log('[AppContent] User has active subscription, redirecting to main app');
+        router.replace('/(tabs)');
+      } else if (!inTabs && !inDetailPage) {
+        console.log('[AppContent] Redirecting to tabs');
+        router.replace('/(tabs)');
       }
     } else {
       if (!inTabs && !inDetailPage) {
