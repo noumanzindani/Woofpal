@@ -211,10 +211,14 @@ class UserService {
   async getSubscriptionStatus(): Promise<'active' | 'inactive' | null> {
     try {
       const userId = await AsyncStorage.getItem(USER_ID_KEY);
+      console.log('[UserService] Getting subscription status for user ID:', userId);
+      
       if (!userId) {
+        console.log('[UserService] No user ID found in storage');
         return null;
       }
 
+      console.log('[UserService] Calling edge function:', EDGE_FUNCTION_URLS.GET_SUBSCRIPTION_STATUS);
       const response = await fetch(EDGE_FUNCTION_URLS.GET_SUBSCRIPTION_STATUS, {
         method: 'POST',
         headers: {
@@ -226,7 +230,9 @@ class UserService {
         })
       });
 
+      console.log('[UserService] Subscription status response status:', response.status);
       const result = await response.json();
+      console.log('[UserService] Subscription status response result:', result);
 
       if (!response.ok) {
         console.error('[UserService] Error getting subscription status:', result.error);
@@ -235,6 +241,7 @@ class UserService {
 
       // Update local storage
       await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, result.user.subscription_status);
+      console.log('[UserService] Subscription status from database:', result.user.subscription_status);
 
       return result.user.subscription_status;
     } catch (error) {
@@ -294,13 +301,13 @@ class UserService {
     this.isPolling = true;
 
     // Poll immediately
-    console.log('[UserService] Performing initial subscription check...');
+    console.log('[UserService] Running initial subscription check...');
     this.pollSubscriptionStatus(onStatusChange);
 
     // Then poll every minute
-    console.log('[UserService] Setting up 1-minute polling interval...');
+    console.log('[UserService] Setting up 1-minute interval polling...');
     this.subscriptionPollingInterval = setInterval(async () => {
-      console.log('[UserService] 1-minute polling tick...');
+      console.log('[UserService] Running scheduled subscription check...');
       await this.pollSubscriptionStatus(onStatusChange);
     }, 60000); // 60 seconds
     
@@ -332,22 +339,15 @@ class UserService {
         const storedStatus = await AsyncStorage.getItem(SUBSCRIPTION_STATUS_KEY);
         console.log('[UserService] Stored subscription status:', storedStatus);
         
-        // Only trigger changes when status actually changes or when inactive
-        if (currentStatus === 'inactive') {
-          console.log('[UserService] Subscription is inactive, triggering redirect');
+        if (storedStatus !== currentStatus) {
+          console.log('[UserService] Subscription status changed:', storedStatus, '->', currentStatus);
           await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, currentStatus);
           onStatusChange(currentStatus);
-        } else if (storedStatus !== currentStatus && currentStatus === 'active') {
-          console.log('[UserService] Subscription status changed to active:', storedStatus, '->', currentStatus);
-          await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, currentStatus);
-          onStatusChange(currentStatus);
-        } else if (currentStatus === 'active') {
-          console.log('[UserService] Subscription is active, no action needed');
         } else {
           console.log('[UserService] Subscription status unchanged:', currentStatus);
         }
       } else {
-        console.log('[UserService] No subscription status found');
+        console.log('[UserService] No subscription status returned from database');
       }
     } catch (error) {
       console.error('[UserService] Error polling subscription status:', error);

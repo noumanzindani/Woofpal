@@ -49,7 +49,7 @@ function AppContent() {
   const { isLoading: petStoreLoading } = usePetStore();
   const { isLoading: knowledgeLoading } = useKnowledgeStore();
   const { loading: calendarLoading } = useCalendar();
-  const { isLoading: authLoading, isAuthenticated, user, updateSubscription } = useAuth();
+  const { isLoading: authLoading, isAuthenticated, user } = useAuth();
   const [isReady, setIsReady] = useState(false);
   const [forceReady, setForceReady] = useState(false);
   const [languageSelected, setLanguageSelected] = useState<boolean | null>(null);
@@ -125,21 +125,13 @@ function AppContent() {
 
     console.log('[AppContent] Starting subscription status polling for user:', user.id);
     
-    const handleSubscriptionStatusChange = async (status: 'active' | 'inactive') => {
+    const handleSubscriptionStatusChange = (status: 'active' | 'inactive') => {
       console.log('[AppContent] Subscription status changed:', status);
       
       if (status === 'inactive') {
-        // Update auth store immediately to reflect inactive subscription
-        console.log('[AppContent] Updating auth store to reflect inactive subscription');
-        await updateSubscription(false);
-        
         // User lost subscription, redirect to locked page
         console.log('[AppContent] User subscription expired, redirecting to locked page');
         router.replace('/subscription-inactive');
-      } else if (status === 'active') {
-        // Update auth store to reflect active subscription
-        console.log('[AppContent] Updating auth store to reflect active subscription');
-        await updateSubscription(true);
       }
     };
 
