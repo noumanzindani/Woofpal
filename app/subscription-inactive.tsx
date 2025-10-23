@@ -10,7 +10,7 @@ import { superwallService } from '@/lib/superwall';
 
 export default function SubscriptionInactiveScreen() {
   const { t } = useLocalization();
-  const { user, logout } = useAuth();
+  const { user, logout, login } = useAuth();
   const router = useRouter();
   const [isRestoring, setIsRestoring] = useState(false);
 
@@ -83,7 +83,11 @@ export default function SubscriptionInactiveScreen() {
       const paywallResult = await superwallService.presentPaywall();
       
       if (paywallResult) {
-        // User subscribed, navigate to main app
+        // User subscribed, update local auth state and navigate to main app
+        if (user) {
+          const updatedUser = { ...user, hasActiveSubscription: true };
+          await login(updatedUser);
+        }
         console.log('[SubscriptionInactive] User subscribed, navigating to app');
         router.replace('/(tabs)');
       } else {

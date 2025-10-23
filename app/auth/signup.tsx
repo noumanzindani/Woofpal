@@ -81,6 +81,11 @@ export default function SignupScreen() {
         if (paywallResult) {
           // User subscribed, update Supabase subscription status
           await userService.updateSubscriptionStatus(supabaseUser.id, 'active');
+          
+          // Update local auth state with active subscription
+          const updatedUser = { ...result, hasActiveSubscription: true };
+          await login(updatedUser);
+          
           console.log('[Signup] User subscribed, navigating to app');
           router.replace('/(tabs)');
         } else {
