@@ -51,6 +51,25 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   const logout = useCallback(async () => {
     try {
       console.log('[AuthStore] Logging out user');
+      
+      // Clear all AsyncStorage data to remove any cached subscription info
+      try {
+        const keys = await AsyncStorage.getAllKeys();
+        const superwallKeys = keys.filter(key => 
+          key.includes('superwall') || 
+          key.includes('subscription') || 
+          key.includes('purchase') ||
+          key.includes('receipt')
+        );
+        
+        if (superwallKeys.length > 0) {
+          await AsyncStorage.multiRemove(superwallKeys);
+          console.log('[AuthStore] Cleared Superwall-related cache:', superwallKeys);
+        }
+      } catch (error) {
+        console.error('[AuthStore] Failed to clear cache:', error);
+      }
+      
       await AsyncStorage.removeItem(AUTH_STORAGE_KEY);
       setUser(null);
       

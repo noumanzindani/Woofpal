@@ -59,18 +59,18 @@ export class SuperwallService {
       }
 
       // Use the new Superwall API with register method
+      // Force paywall presentation even if user has subscription
       const result = await Superwall.shared.register({
         placement: CAMPAIGN_TRIGGER,
         feature: () => {
-          console.log('Feature accessed - user has subscription');
+          console.log('Feature accessed - forcing paywall presentation for new user');
+          // Return false to force paywall presentation even if device has subscription
+          return false;
         }
       });
       
       console.log('Paywall registration result:', result);
-      
-      // Always return false - we don't want to give access just because paywall was shown
-      // The paywall presentation is handled by Superwall itself
-      return false;
+      return true; // Return true to indicate paywall was presented
     } catch (error) {
       console.error('Failed to present paywall:', error);
       return false;
@@ -159,6 +159,21 @@ export class SuperwallService {
       if (typeof Superwall.shared.setUserAttributes === 'function') {
         await Superwall.shared.setUserAttributes({});
         console.log('Superwall user attributes cleared');
+      }
+
+      // Try to clear device-level subscription cache
+      try {
+        // Force clear any cached subscription data
+        if (typeof Superwall.shared.setUserAttributes === 'function') {
+          await Superwall.shared.setUserAttributes({
+            'subscription_status': 'inactive',
+            'has_subscription': false,
+            'device_subscription_cleared': true
+          });
+          console.log('Device subscription cache cleared');
+        }
+      } catch (error) {
+        console.log('Could not clear device subscription cache:', error);
       }
 
       // Reset the instance to ensure clean state
