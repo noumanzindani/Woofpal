@@ -104,6 +104,9 @@ export default function SubscriptionInactiveScreen() {
       // Reset Superwall first to clear any cached data
       await superwallService.reset();
       
+      // Wait a moment for Superwall to clear its cache
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
       // Set user attributes for Superwall
       if (user) {
         await superwallService.setUserAttributes({

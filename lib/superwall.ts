@@ -142,13 +142,26 @@ export class SuperwallService {
       }
 
       // Check if Superwall methods are available
-      if (!Superwall || !Superwall.shared || typeof Superwall.shared.reset !== 'function') {
+      if (!Superwall || !Superwall.shared) {
         console.warn('Superwall SDK not available - skipping reset');
         return;
       }
 
-      await Superwall.shared.reset();
-      console.log('Superwall reset');
+      // Reset Superwall
+      if (typeof Superwall.shared.reset === 'function') {
+        await Superwall.shared.reset();
+        console.log('Superwall reset completed');
+      }
+
+      // Also try to clear user attributes
+      if (typeof Superwall.shared.setUserAttributes === 'function') {
+        await Superwall.shared.setUserAttributes({});
+        console.log('Superwall user attributes cleared');
+      }
+
+      // Reset the instance to ensure clean state
+      this.isInitialized = false;
+      console.log('Superwall service reset completed');
     } catch (error) {
       console.error('Failed to reset Superwall:', error);
     }
