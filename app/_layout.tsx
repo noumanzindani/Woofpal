@@ -128,14 +128,18 @@ function AppContent() {
     const handleSubscriptionStatusChange = async (status: 'active' | 'inactive') => {
       console.log('[AppContent] Subscription status changed:', status);
       
-      // Update local auth store to reflect the new subscription status
-      await updateSubscription(status === 'active');
-      console.log('[AppContent] Updated local subscription status to:', status);
-      
       if (status === 'inactive') {
+        // Update auth store immediately to reflect inactive subscription
+        console.log('[AppContent] Updating auth store to reflect inactive subscription');
+        await updateSubscription(false);
+        
         // User lost subscription, redirect to locked page
         console.log('[AppContent] User subscription expired, redirecting to locked page');
         router.replace('/subscription-inactive');
+      } else if (status === 'active') {
+        // Update auth store to reflect active subscription
+        console.log('[AppContent] Updating auth store to reflect active subscription');
+        await updateSubscription(true);
       }
     };
 

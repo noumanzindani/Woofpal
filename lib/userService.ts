@@ -332,15 +332,17 @@ class UserService {
         const storedStatus = await AsyncStorage.getItem(SUBSCRIPTION_STATUS_KEY);
         console.log('[UserService] Stored subscription status:', storedStatus);
         
-        // Always check if current status is inactive and trigger redirect
+        // Only trigger changes when status actually changes or when inactive
         if (currentStatus === 'inactive') {
           console.log('[UserService] Subscription is inactive, triggering redirect');
           await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, currentStatus);
           onStatusChange(currentStatus);
-        } else if (storedStatus !== currentStatus) {
-          console.log('[UserService] Subscription status changed:', storedStatus, '->', currentStatus);
+        } else if (storedStatus !== currentStatus && currentStatus === 'active') {
+          console.log('[UserService] Subscription status changed to active:', storedStatus, '->', currentStatus);
           await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, currentStatus);
           onStatusChange(currentStatus);
+        } else if (currentStatus === 'active') {
+          console.log('[UserService] Subscription is active, no action needed');
         } else {
           console.log('[UserService] Subscription status unchanged:', currentStatus);
         }
