@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect, useState } from "react";
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PetStoreProvider, usePetStore } from "@/hooks/usePetStore";
 import { NavTransitionProvider } from "@/hooks/useNavTransition";
@@ -136,8 +136,16 @@ function AppContent() {
         // Update the local auth store to reflect the inactive subscription
         updateSubscription(false);
         
-        // Redirect to subscription page
-        router.replace('/subscription-inactive');
+        // Force app refresh to ensure user loses access
+        console.log('[AppContent] Forcing app refresh due to inactive subscription');
+        setTimeout(() => {
+          // Force reload the app by clearing all storage and restarting
+          AsyncStorage.clear().then(() => {
+            console.log('[AppContent] Storage cleared, forcing app restart');
+            // This will cause the app to restart and show login screen
+            router.replace('/auth/welcome');
+          });
+        }, 1000);
       } else if (status === 'active' && !user?.hasActiveSubscription) {
         // User gained subscription, update auth store
         console.log('[AppContent] User subscription activated, updating auth store');
@@ -152,10 +160,31 @@ function AppContent() {
     
     // Initial subscription check is handled by the polling system
 
+    // Add app state change listener to check subscription when app comes to foreground
+    const handleAppStateChange = (nextAppState: string) => {
+      if (nextAppState === 'active' && isAuthenticated && user) {
+        console.log('[AppContent] App came to foreground, checking subscription status');
+        // Check subscription status immediately when app becomes active
+        userService.getSubscriptionStatus().then((status) => {
+          if (status === 'inactive' && user?.hasActiveSubscription) {
+            console.log('[AppContent] Subscription is inactive on app focus, forcing logout');
+            // Force logout and clear storage
+            AsyncStorage.clear().then(() => {
+              console.log('[AppContent] Storage cleared due to inactive subscription on app focus');
+              router.replace('/auth/welcome');
+            });
+          }
+        });
+      }
+    };
+
+    const subscription = AppState.addEventListener('change', handleAppStateChange);
+
     // Cleanup on unmount
     return () => {
       console.log('[AppContent] Stopping subscription status polling');
       userService.stopSubscriptionPolling();
+      subscription?.remove();
     };
   }, [isAuthenticated, user, router]);
 
