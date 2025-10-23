@@ -294,12 +294,17 @@ class UserService {
     this.isPolling = true;
 
     // Poll immediately
+    console.log('[UserService] Performing initial subscription check...');
     this.pollSubscriptionStatus(onStatusChange);
 
     // Then poll every minute
+    console.log('[UserService] Setting up 1-minute polling interval...');
     this.subscriptionPollingInterval = setInterval(async () => {
+      console.log('[UserService] 1-minute polling tick...');
       await this.pollSubscriptionStatus(onStatusChange);
     }, 60000); // 60 seconds
+    
+    console.log('[UserService] Subscription polling started successfully');
   }
 
   /**
@@ -319,15 +324,28 @@ class UserService {
    */
   private async pollSubscriptionStatus(onStatusChange: (status: 'active' | 'inactive') => void) {
     try {
+      console.log('[UserService] Polling subscription status...');
       const currentStatus = await this.getSubscriptionStatus();
+      console.log('[UserService] Current subscription status from database:', currentStatus);
+      
       if (currentStatus) {
         const storedStatus = await AsyncStorage.getItem(SUBSCRIPTION_STATUS_KEY);
+        console.log('[UserService] Stored subscription status:', storedStatus);
         
-        if (storedStatus !== currentStatus) {
+        // Always check if current status is inactive and trigger redirect
+        if (currentStatus === 'inactive') {
+          console.log('[UserService] Subscription is inactive, triggering redirect');
+          await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, currentStatus);
+          onStatusChange(currentStatus);
+        } else if (storedStatus !== currentStatus) {
           console.log('[UserService] Subscription status changed:', storedStatus, '->', currentStatus);
           await AsyncStorage.setItem(SUBSCRIPTION_STATUS_KEY, currentStatus);
           onStatusChange(currentStatus);
+        } else {
+          console.log('[UserService] Subscription status unchanged:', currentStatus);
         }
+      } else {
+        console.log('[UserService] No subscription status found');
       }
     } catch (error) {
       console.error('[UserService] Error polling subscription status:', error);

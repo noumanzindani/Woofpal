@@ -78,6 +78,21 @@ export default function SettingsScreen() {
     );
   };
 
+  const handleTestSubscription = async () => {
+    try {
+      console.log('[Settings] Testing subscription status...');
+      const status = await userService.getSubscriptionStatus();
+      Alert.alert(
+        'Subscription Status',
+        `Current subscription status: ${status || 'Unknown'}`,
+        [{ text: 'OK' }]
+      );
+    } catch (error) {
+      console.error('[Settings] Error testing subscription:', error);
+      Alert.alert('Error', 'Failed to check subscription status');
+    }
+  };
+
   const handleDeleteAccount = () => {
     Alert.alert(
       'Delete Account',
@@ -284,6 +299,13 @@ export default function SettingsScreen() {
               <View style={styles.subscriptionBadge}>
                 <Text style={styles.subscriptionText}>Active Subscription</Text>
               </View>
+            )}
+          </View>,
+          <View key="testSubscription">
+            {renderSettingsItem(
+              RotateCcw,
+              'Test Subscription Status',
+              handleTestSubscription
             )}
           </View>,
           <View key="restorePurchases">
