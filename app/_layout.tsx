@@ -128,7 +128,8 @@ function AppContent() {
     const handleSubscriptionStatusChange = (status: 'active' | 'inactive') => {
       console.log('[AppContent] Subscription status changed:', status);
       
-      if (status === 'inactive') {
+      // Only update if the status is different from current user status
+      if (status === 'inactive' && user?.hasActiveSubscription) {
         // User lost subscription, update auth store and redirect to locked page
         console.log('[AppContent] User subscription expired, updating auth store and redirecting to locked page');
         
@@ -137,35 +138,19 @@ function AppContent() {
         
         // Redirect to subscription page
         router.replace('/subscription-inactive');
-      } else if (status === 'active') {
+      } else if (status === 'active' && !user?.hasActiveSubscription) {
         // User gained subscription, update auth store
         console.log('[AppContent] User subscription activated, updating auth store');
         updateSubscription(true);
+      } else {
+        console.log('[AppContent] Subscription status unchanged, no action needed');
       }
     };
 
     // Start polling subscription status
     userService.startSubscriptionPolling(handleSubscriptionStatusChange);
     
-    // Also check subscription status immediately on startup
-    const checkInitialSubscriptionStatus = async () => {
-      try {
-        const currentStatus = await userService.getSubscriptionStatus();
-        console.log('[AppContent] Initial subscription status check:', currentStatus);
-        
-        if (currentStatus === 'inactive') {
-          console.log('[AppContent] Initial check: subscription is inactive, updating auth store');
-          updateSubscription(false);
-        } else if (currentStatus === 'active') {
-          console.log('[AppContent] Initial check: subscription is active, updating auth store');
-          updateSubscription(true);
-        }
-      } catch (error) {
-        console.error('[AppContent] Error checking initial subscription status:', error);
-      }
-    };
-    
-    checkInitialSubscriptionStatus();
+    // Initial subscription check is handled by the polling system
 
     // Cleanup on unmount
     return () => {
