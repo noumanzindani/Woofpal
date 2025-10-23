@@ -91,7 +91,23 @@ export default function SignupScreen() {
       }
     } catch (error: any) {
       console.error('[Signup] Signup error:', error);
-      Alert.alert(t('error'), error.message || t('userAlreadyExists'));
+      
+      // Handle specific error cases
+      if (error.message && error.message.includes('already exists')) {
+        Alert.alert(
+          t('accountExists'),
+          t('accountExistsMessage'),
+          [
+            { text: t('cancel'), style: 'cancel' },
+            { 
+              text: t('goToLogin'), 
+              onPress: () => router.replace('/auth/login') 
+            }
+          ]
+        );
+      } else {
+        Alert.alert(t('error'), error.message || t('signupError'));
+      }
     } finally {
       setIsLoading(false);
     }
