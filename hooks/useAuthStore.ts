@@ -73,6 +73,13 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         const { superwallService } = await import('@/lib/superwall');
         await superwallService.reset();
         console.log('[AuthStore] Superwall reset on logout');
+        
+        // Also clear any Superwall-related AsyncStorage keys
+        await AsyncStorage.removeItem('@superwall_subscription_status');
+        await AsyncStorage.removeItem('@superwall_user_id');
+        await AsyncStorage.removeItem('@superwall_purchase_data');
+        await AsyncStorage.removeItem('@superwall_receipt_data');
+        console.log('[AuthStore] Cleared Superwall storage on logout');
       } catch (error) {
         console.error('[AuthStore] Error resetting Superwall:', error);
       }

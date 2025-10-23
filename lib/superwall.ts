@@ -147,8 +147,28 @@ export class SuperwallService {
         return;
       }
 
+      // More aggressive reset - clear all Superwall data
       await Superwall.shared.reset();
-      console.log('Superwall reset');
+      
+      // Also clear any cached subscription data
+      try {
+        const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+        await AsyncStorage.removeItem('@superwall_subscription_status');
+        await AsyncStorage.removeItem('@superwall_user_id');
+        await AsyncStorage.removeItem('@superwall_purchase_data');
+        console.log('Cleared Superwall AsyncStorage data');
+      } catch (storageError) {
+        console.warn('Could not clear Superwall storage:', storageError);
+      }
+      
+      // Add a small delay to ensure reset is complete
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // Reinitialize Superwall to ensure clean state
+      this.isInitialized = false;
+      await this.initialize();
+      
+      console.log('Superwall reset and reinitialized');
     } catch (error) {
       console.error('Failed to reset Superwall:', error);
     }
