@@ -345,6 +345,12 @@ class UserService {
           onStatusChange(currentStatus);
         } else {
           console.log('[UserService] Subscription status unchanged:', currentStatus);
+          // Even if status is unchanged, we should still notify if it's inactive
+          // This handles the case where user is on main app but subscription is inactive
+          if (currentStatus === 'inactive') {
+            console.log('[UserService] Subscription is inactive, notifying status change');
+            onStatusChange(currentStatus);
+          }
         }
       } else {
         console.log('[UserService] No subscription status returned from database');

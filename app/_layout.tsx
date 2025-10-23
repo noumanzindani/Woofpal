@@ -146,6 +146,26 @@ function AppContent() {
 
     // Start polling subscription status
     userService.startSubscriptionPolling(handleSubscriptionStatusChange);
+    
+    // Also check subscription status immediately on startup
+    const checkInitialSubscriptionStatus = async () => {
+      try {
+        const currentStatus = await userService.getSubscriptionStatus();
+        console.log('[AppContent] Initial subscription status check:', currentStatus);
+        
+        if (currentStatus === 'inactive') {
+          console.log('[AppContent] Initial check: subscription is inactive, updating auth store');
+          updateSubscription(false);
+        } else if (currentStatus === 'active') {
+          console.log('[AppContent] Initial check: subscription is active, updating auth store');
+          updateSubscription(true);
+        }
+      } catch (error) {
+        console.error('[AppContent] Error checking initial subscription status:', error);
+      }
+    };
+    
+    checkInitialSubscriptionStatus();
 
     // Cleanup on unmount
     return () => {
