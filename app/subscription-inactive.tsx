@@ -11,7 +11,7 @@ import { userService } from '@/lib/userService';
 
 export default function SubscriptionInactiveScreen() {
   const { t } = useLocalization();
-  const { user, logout } = useAuth();
+  const { user, logout, updateSubscription } = useAuth();
   const router = useRouter();
   const [isRestoring, setIsRestoring] = useState(false);
 
@@ -27,6 +27,11 @@ export default function SubscriptionInactiveScreen() {
         
         if (currentStatus === 'active') {
           console.log('[SubscriptionInactive] Subscription already active in database');
+          
+          // Update local auth store to reflect active subscription
+          await updateSubscription(true);
+          console.log('[SubscriptionInactive] Updated local subscription status');
+          
           Alert.alert(
             'Success',
             'Your subscription is already active!',
@@ -46,6 +51,10 @@ export default function SubscriptionInactiveScreen() {
         if (user) {
           await userService.updateSubscriptionStatus(user.id, 'active');
           console.log('[SubscriptionInactive] Updated subscription status in Supabase');
+          
+          // Update local auth store immediately
+          await updateSubscription(true);
+          console.log('[SubscriptionInactive] Updated local subscription status');
         }
         
         Alert.alert(
@@ -114,6 +123,10 @@ export default function SubscriptionInactiveScreen() {
         if (user) {
           await userService.updateSubscriptionStatus(user.id, 'active');
           console.log('[SubscriptionInactive] Updated subscription status in Supabase');
+          
+          // Update local auth store immediately
+          await updateSubscription(true);
+          console.log('[SubscriptionInactive] Updated local subscription status');
         }
         
         console.log('[SubscriptionInactive] Navigating to app');
