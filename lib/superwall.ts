@@ -58,19 +58,53 @@ export class SuperwallService {
         });
       }
 
-      // Use the new Superwall API with register method
-      // Force paywall presentation even if user has subscription
-      const result = await Superwall.shared.register({
-        placement: CAMPAIGN_TRIGGER,
-        feature: () => {
-          console.log('Feature accessed - forcing paywall presentation for new user');
-          // Return false to force paywall presentation even if device has subscription
-          return false;
+        // Try multiple approaches to force paywall presentation
+        
+        // Method 1: Use register with forced paywall
+        try {
+          const result = await Superwall.shared.register({
+            placement: CAMPAIGN_TRIGGER,
+            feature: () => {
+              console.log('Feature accessed - forcing paywall presentation for new user');
+              // Return false to force paywall presentation even if device has subscription
+              return false;
+            }
+          });
+          
+          console.log('Paywall registration result:', result);
+          if (result) {
+            return true;
+          }
+        } catch (error) {
+          console.log('Register method failed, trying alternative:', error);
         }
-      });
-      
-      console.log('Paywall registration result:', result);
-      return true; // Return true to indicate paywall was presented
+
+        // Method 2: Try direct paywall presentation if register fails
+        try {
+          if (typeof Superwall.shared.presentPaywall === 'function') {
+            console.log('Trying direct paywall presentation');
+            const result = await Superwall.shared.presentPaywall();
+            console.log('Direct paywall result:', result);
+            return result;
+          }
+        } catch (error) {
+          console.log('Direct paywall presentation failed:', error);
+        }
+
+        // Method 3: Force paywall with specific placement
+        try {
+          if (typeof Superwall.shared.presentPaywall === 'function') {
+            console.log('Trying paywall with placement');
+            const result = await Superwall.shared.presentPaywall(CAMPAIGN_TRIGGER);
+            console.log('Placement paywall result:', result);
+            return result;
+          }
+        } catch (error) {
+          console.log('Placement paywall failed:', error);
+        }
+
+        console.log('All paywall methods failed, returning false');
+        return false;
     } catch (error) {
       console.error('Failed to present paywall:', error);
       return false;

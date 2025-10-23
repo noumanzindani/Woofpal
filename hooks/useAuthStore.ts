@@ -52,25 +52,26 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
     try {
       console.log('[AuthStore] Logging out user');
       
-      // Clear all AsyncStorage data to remove any cached subscription info
-      try {
-        const keys = await AsyncStorage.getAllKeys();
-        const superwallKeys = keys.filter(key => 
-          key.includes('superwall') || 
-          key.includes('subscription') || 
-          key.includes('purchase') ||
-          key.includes('receipt')
-        );
-        
-        if (superwallKeys.length > 0) {
-          await AsyncStorage.multiRemove(superwallKeys);
-          console.log('[AuthStore] Cleared Superwall-related cache:', superwallKeys);
-        }
-      } catch (error) {
-        console.error('[AuthStore] Failed to clear cache:', error);
+      // Clear ALL stored data to ensure clean state
+      await AsyncStorage.removeItem(AUTH_STORAGE_KEY);
+      await AsyncStorage.removeItem('user_id');
+      await AsyncStorage.removeItem('subscription_status');
+      await AsyncStorage.removeItem('hasActiveSubscription');
+      
+      // Clear any other potential cached data
+      const keys = await AsyncStorage.getAllKeys();
+      const authKeys = keys.filter(key => 
+        key.includes('user') || 
+        key.includes('auth') || 
+        key.includes('subscription') ||
+        key.includes('superwall')
+      );
+      
+      if (authKeys.length > 0) {
+        await AsyncStorage.multiRemove(authKeys);
+        console.log('[AuthStore] Cleared additional auth keys:', authKeys);
       }
       
-      await AsyncStorage.removeItem(AUTH_STORAGE_KEY);
       setUser(null);
       
       // Reset Superwall to clear any cached subscription data
@@ -81,6 +82,8 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
       } catch (error) {
         console.error('[AuthStore] Failed to reset Superwall:', error);
       }
+      
+      console.log('[AuthStore] User logged out successfully with complete data clear');
     } catch (error) {
       console.error('[AuthStore] Error logging out:', error);
       throw error;
