@@ -84,16 +84,12 @@ export default function SignupScreen() {
         // Present paywall
         const paywallResult = await superwallService.presentPaywall();
         
-        if (paywallResult) {
-          // User subscribed, update Supabase subscription status
-          await userService.updateSubscriptionStatus(supabaseUser.id, 'active');
-          console.log('[Signup] User subscribed, navigating to app');
-          router.replace('/(tabs)');
-        } else {
-          // User closed paywall, navigate to locked page
-          console.log('[Signup] User closed paywall, navigating to locked page');
-          router.replace('/subscription-inactive');
-        }
+        console.log('[Signup] Paywall result:', paywallResult);
+        
+        // For now, always navigate to subscription-inactive page
+        // The subscription status will be updated via webhook when user actually subscribes
+        console.log('[Signup] User closed paywall, navigating to subscription page');
+        router.replace('/subscription-inactive');
       }
     } catch (error: any) {
       console.error('[Signup] Signup error:', error);

@@ -101,7 +101,8 @@ export class SuperwallService {
           }
           
           console.log('Paywall result:', result);
-          return result !== undefined ? result : true;
+          // Return the actual result from Superwall, don't default to true
+          return result;
           
         } catch (error) {
           console.error('Superwall paywall presentation failed:', error);
