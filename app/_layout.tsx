@@ -136,13 +136,9 @@ function AppContent() {
         // Update the local auth store to reflect the inactive subscription
         updateSubscription(false);
         
-        // Force logout and redirect to subscription page
-        console.log('[AppContent] Forcing logout due to inactive subscription');
-        // Use the logout function from auth store instead of clearing all storage
-        logout().then(() => {
-          console.log('[AppContent] User logged out, redirecting to subscription page');
-          router.replace('/subscription-inactive');
-        });
+        // Redirect to subscription page without logging out
+        console.log('[AppContent] Redirecting to subscription page due to inactive subscription');
+        router.replace('/subscription-inactive');
       } else if (status === 'active' && !user?.hasActiveSubscription) {
         // User gained subscription, update auth store
         console.log('[AppContent] User subscription activated, updating auth store');
@@ -164,12 +160,10 @@ function AppContent() {
         // Check subscription status immediately when app becomes active
         userService.getSubscriptionStatus().then((status) => {
           if (status === 'inactive' && user?.hasActiveSubscription) {
-            console.log('[AppContent] Subscription is inactive on app focus, forcing logout');
-            // Use proper logout instead of clearing all storage
-            logout().then(() => {
-              console.log('[AppContent] User logged out due to inactive subscription on app focus');
-              router.replace('/subscription-inactive');
-            });
+            console.log('[AppContent] Subscription is inactive on app focus, redirecting to subscription page');
+            // Redirect to subscription page without logging out
+            console.log('[AppContent] Redirecting to subscription page due to inactive subscription on app focus');
+            router.replace('/subscription-inactive');
           }
         });
       }
@@ -184,10 +178,9 @@ function AppContent() {
         try {
           const currentStatus = await userService.getSubscriptionStatus();
           if (currentStatus === 'inactive' && user?.hasActiveSubscription) {
-            console.log('[AppContent] Aggressive check: subscription is inactive, forcing logout');
-            // Use proper logout instead of clearing all storage
-            await logout();
-            console.log('[AppContent] User logged out due to aggressive subscription check');
+            console.log('[AppContent] Aggressive check: subscription is inactive, redirecting to subscription page');
+            // Redirect to subscription page without logging out
+            console.log('[AppContent] Redirecting to subscription page due to aggressive subscription check');
             router.replace('/subscription-inactive');
           }
         } catch (error) {
