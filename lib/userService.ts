@@ -168,6 +168,7 @@ class UserService {
   async deleteUser(userId: string): Promise<boolean> {
     try {
       console.log('[UserService] Deleting user:', userId);
+      console.log('[UserService] Using edge function URL:', EDGE_FUNCTION_URLS.DELETE_USER);
       
       const response = await fetch(EDGE_FUNCTION_URLS.DELETE_USER, {
         method: 'POST',
@@ -180,7 +181,9 @@ class UserService {
         })
       });
 
+      console.log('[UserService] Delete response status:', response.status);
       const result = await response.json();
+      console.log('[UserService] Delete response result:', result);
 
       if (!response.ok) {
         console.error('[UserService] Error deleting user:', result.error);

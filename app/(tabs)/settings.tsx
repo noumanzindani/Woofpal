@@ -91,21 +91,25 @@ export default function SettingsScreen() {
             try {
               console.log('[Settings] Deleting user account...');
               
-              // Get current user to get their ID
-              const currentUser = await userService.getCurrentUser();
-              if (!currentUser) {
-                Alert.alert('Error', 'User not found. Please try again.');
+              // Use the user from auth store instead of fetching from database
+              if (!user || !user.id) {
+                Alert.alert('Error', 'User not found. Please try logging out and logging back in.');
                 return;
               }
 
+              console.log('[Settings] Deleting user with ID:', user.id);
+
               // Delete user from Supabase
-              const success = await userService.deleteUser(currentUser.id);
+              const success = await userService.deleteUser(user.id);
               if (success) {
+                console.log('[Settings] User deleted successfully from database');
+                
                 // Logout and redirect to welcome
                 await logout();
                 router.replace('/auth/welcome');
                 Alert.alert('Account Deleted', 'Your account has been successfully deleted.');
               } else {
+                console.log('[Settings] Failed to delete user from database');
                 Alert.alert('Error', 'Failed to delete account. Please try again.');
               }
             } catch (error) {
