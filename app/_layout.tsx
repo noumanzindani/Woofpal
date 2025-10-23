@@ -181,12 +181,12 @@ function AppContent() {
         router.replace('/auth/welcome');
       }
     } else if (isAuthenticated && !user?.hasActiveSubscription) {
-      if (!inSubscriptionInactive && !inSubscriptionLocked && !inAuthGroup) {
+      if (!inSubscriptionInactive && !inAuthGroup) {
         console.log('[AppContent] User authenticated but no subscription, redirecting to subscription page');
         router.replace('/subscription-inactive');
       }
     } else {
-      if (!inTabs && !inDetailPage && !inSubscriptionLocked) {
+      if (!inTabs && !inDetailPage) {
         console.log('[AppContent] Redirecting to tabs');
         router.replace('/(tabs)');
       }
