@@ -49,7 +49,7 @@ function AppContent() {
   const { isLoading: petStoreLoading } = usePetStore();
   const { isLoading: knowledgeLoading } = useKnowledgeStore();
   const { loading: calendarLoading } = useCalendar();
-  const { isLoading: authLoading, isAuthenticated, user } = useAuth();
+  const { isLoading: authLoading, isAuthenticated, user, updateSubscription } = useAuth();
   const [isReady, setIsReady] = useState(false);
   const [forceReady, setForceReady] = useState(false);
   const [languageSelected, setLanguageSelected] = useState<boolean | null>(null);
@@ -125,8 +125,12 @@ function AppContent() {
 
     console.log('[AppContent] Starting subscription status polling for user:', user.id);
     
-    const handleSubscriptionStatusChange = (status: 'active' | 'inactive') => {
+    const handleSubscriptionStatusChange = async (status: 'active' | 'inactive') => {
       console.log('[AppContent] Subscription status changed:', status);
+      
+      // Update local auth store to reflect the new subscription status
+      await updateSubscription(status === 'active');
+      console.log('[AppContent] Updated local subscription status to:', status);
       
       if (status === 'inactive') {
         // User lost subscription, redirect to locked page
