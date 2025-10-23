@@ -29,7 +29,6 @@ function RootLayoutNav() {
       <Stack.Screen name="auth/signup" options={{ headerShown: false }} />
       <Stack.Screen name="questionnaire" options={{ headerShown: false }} />
       <Stack.Screen name="subscription-inactive" options={{ headerShown: false }} />
-      <Stack.Screen name="subscription-locked" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="checkpoint/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="program/[id]" options={{ headerShown: false }} />
@@ -132,7 +131,7 @@ function AppContent() {
       if (status === 'inactive') {
         // User lost subscription, redirect to locked page
         console.log('[AppContent] User subscription expired, redirecting to locked page');
-        router.replace('/subscription-locked');
+        router.replace('/subscription-inactive');
       }
     };
 
@@ -154,7 +153,6 @@ function AppContent() {
     const inLanguageSelection = segments[0] === 'language-selection';
     const inTabs = segments[0] === '(tabs)';
     const inSubscriptionInactive = segments[0] === 'subscription-inactive';
-    const inSubscriptionLocked = segments[0] === 'subscription-locked';
     const inQuestionnaire = segments[0] === 'questionnaire';
     const inDetailPage = ['checkpoint', 'program', 'command', 'game', 'problem', 'care', 'sources-references'].includes(segments[0] as string);
 
@@ -167,7 +165,6 @@ function AppContent() {
       inLanguageSelection,
       inTabs,
       inSubscriptionInactive,
-      inSubscriptionLocked
     });
 
     if (!languageSelected) {

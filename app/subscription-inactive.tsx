@@ -87,9 +87,8 @@ export default function SubscriptionInactiveScreen() {
         console.log('[SubscriptionInactive] User subscribed, navigating to app');
         router.replace('/(tabs)');
       } else {
-        // User closed paywall, navigate to locked page
-        console.log('[SubscriptionInactive] User closed paywall, navigating to locked page');
-        router.replace('/subscription-locked');
+        // User closed paywall, stay on this page
+        console.log('[SubscriptionInactive] User closed paywall, staying on subscription page');
       }
     } catch (error) {
       console.error('[SubscriptionInactive] Error presenting paywall:', error);

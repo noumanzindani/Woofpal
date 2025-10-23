@@ -86,7 +86,7 @@ export default function SignupScreen() {
         } else {
           // User closed paywall, navigate to locked page
           console.log('[Signup] User closed paywall, navigating to locked page');
-          router.replace('/subscription-locked');
+          router.replace('/subscription-inactive');
         }
       }
     } catch (error: any) {
