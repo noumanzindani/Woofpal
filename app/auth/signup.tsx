@@ -66,7 +66,6 @@ export default function SignupScreen() {
       } else {
         console.log('[Signup] Inactive subscription, presenting paywall');
         // Set user attributes for Superwall
-        console.log('[Signup] Setting user attributes...');
         await superwallService.setUserAttributes({
           email: result.email,
           name: result.name,
@@ -74,13 +73,10 @@ export default function SignupScreen() {
         });
         
         // Identify user in Superwall
-        console.log('[Signup] Identifying user in Superwall...');
         await superwallService.identify(result.id);
         
         // Present paywall
-        console.log('[Signup] Presenting paywall...');
         const paywallResult = await superwallService.presentPaywall();
-        console.log('[Signup] Paywall result:', paywallResult);
         
         if (paywallResult) {
           // User subscribed, update Supabase subscription status

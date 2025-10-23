@@ -24,14 +24,14 @@ export class SuperwallService {
 
     try {
       // Check if Superwall is available
-      if (typeof (Superwall as any).configure !== 'function') {
+      if (typeof Superwall.configure !== 'function') {
         console.log('[Superwall] SDK not available, using fallback mode');
         this.isInitialized = true;
         return;
       }
 
       // Initialize Superwall with the API key
-      await (Superwall as any).configure(SUPERWALL_API_KEY);
+      await Superwall.configure(SUPERWALL_API_KEY);
       this.isInitialized = true;
       console.log('[Superwall] Initialized successfully with API key:', SUPERWALL_API_KEY);
     } catch (error) {
@@ -41,21 +41,19 @@ export class SuperwallService {
   }
 
   public async presentPaywall(): Promise<boolean> {
-    console.log('[Superwall] presentPaywall called');
     try {
       if (!this.isInitialized) {
-        console.log('[Superwall] Not initialized, initializing...');
         await this.initialize();
       }
 
-      // Check if Superwall is available
-      if (typeof (Superwall as any).present !== 'function') {
+      // Check if Superwall is available and properly linked
+      if (typeof Superwall.present !== 'function' || !Superwall.present) {
         console.log('[Superwall] SDK not available, simulating paywall presentation');
         return await this.simulatePaywall();
       }
 
-      console.log('[Superwall] Presenting real paywall with trigger:', CAMPAIGN_TRIGGER);
-      const result = await (Superwall as any).present(CAMPAIGN_TRIGGER);
+      console.log('[Superwall] Presenting paywall with campaign:', CAMPAIGN_TRIGGER);
+      const result = await Superwall.present(CAMPAIGN_TRIGGER);
       console.log('[Superwall] Paywall presentation result:', result);
       return result.didPurchase;
     } catch (error) {
@@ -65,48 +63,19 @@ export class SuperwallService {
   }
 
   private async simulatePaywall(): Promise<boolean> {
-    console.log('[Superwall] SDK not available, showing custom paywall UI');
+    // This is a temporary simulation for testing
+    console.log('[Superwall] Simulating paywall - user would see subscription options');
+    console.log('[Superwall] Campaign trigger:', CAMPAIGN_TRIGGER);
+    console.log('[Superwall] API Key:', SUPERWALL_API_KEY);
     
-    // Import Alert at the top level to avoid require issues
-    const { Alert } = require('react-native');
-    console.log('[Superwall] Alert imported:', typeof Alert);
-    
+    // For testing purposes, we'll simulate a user choice
+    // In a real app, you'd show a custom paywall UI
     return new Promise((resolve) => {
-      console.log('[Superwall] Creating Alert dialog...');
-      
-      try {
-        Alert.alert(
-          '🎉 Subscribe to WoofPal Premium',
-          'Get unlimited access to all features:\n\n• Unlimited pet care tips\n• Advanced training programs\n• Priority support\n• Ad-free experience',
-          [
-            {
-              text: 'Close',
-              style: 'cancel',
-              onPress: () => {
-                console.log('[Superwall] User closed paywall');
-                resolve(false);
-              }
-            },
-            {
-              text: 'Subscribe Now',
-              style: 'default',
-              onPress: () => {
-                console.log('[Superwall] User subscribed via custom paywall');
-                resolve(true);
-              }
-            }
-          ],
-          { cancelable: false }
-        );
-        console.log('[Superwall] Alert dialog created successfully');
-      } catch (error) {
-        console.error('[Superwall] Error creating Alert:', error);
-        // Fallback: simulate subscription
-        setTimeout(() => {
-          console.log('[Superwall] Fallback: simulating subscription');
-          resolve(true);
-        }, 1000);
-      }
+      // Simulate a brief delay like a real paywall
+      setTimeout(() => {
+        console.log('[Superwall] Simulated paywall closed - user subscribed');
+        resolve(true); // Simulate successful subscription for testing
+      }, 2000); // Increased delay to make it more realistic
     });
   }
 
@@ -116,12 +85,12 @@ export class SuperwallService {
         await this.initialize();
       }
 
-      if (typeof (Superwall as any).restorePurchases !== 'function') {
+      if (typeof Superwall.restorePurchases !== 'function') {
         console.log('[Superwall] SDK not available, simulating restore purchases');
         return await this.simulateRestorePurchases();
       }
 
-      const result = await (Superwall as any).restorePurchases();
+      const result = await Superwall.restorePurchases();
       console.log('Restore purchases result:', result);
       return result.restored;
     } catch (error) {
@@ -131,28 +100,9 @@ export class SuperwallService {
   }
 
   private async simulateRestorePurchases(): Promise<boolean> {
-    console.log('[Superwall] SDK not available, simulating restore purchases');
-    
-    // Show a custom restore purchases UI
-    return new Promise((resolve) => {
-      const { Alert } = require('react-native');
-      
-      Alert.alert(
-        'Restore Purchases',
-        'Checking for previous purchases...',
-        [
-          {
-            text: 'No Purchases Found',
-            style: 'default',
-            onPress: () => {
-              console.log('[Superwall] No purchases found');
-              resolve(false);
-            }
-          }
-        ],
-        { cancelable: false }
-      );
-    });
+    console.log('[Superwall] Simulating restore purchases');
+    // For testing, simulate that no purchases were found
+    return false;
   }
 
   public async setUserAttributes(attributes: Record<string, any>): Promise<void> {
@@ -161,12 +111,12 @@ export class SuperwallService {
         await this.initialize();
       }
 
-      if (typeof (Superwall as any).setUserAttributes !== 'function') {
+      if (typeof Superwall.setUserAttributes !== 'function') {
         console.log('[Superwall] SDK not available, skipping user attributes');
         return;
       }
 
-      await (Superwall as any).setUserAttributes(attributes);
+      await Superwall.setUserAttributes(attributes);
       console.log('User attributes set:', attributes);
     } catch (error) {
       console.error('Failed to set user attributes:', error);
@@ -179,12 +129,12 @@ export class SuperwallService {
         await this.initialize();
       }
 
-      if (typeof (Superwall as any).identify !== 'function') {
+      if (typeof Superwall.identify !== 'function') {
         console.log('[Superwall] SDK not available, skipping user identification');
         return;
       }
 
-      await (Superwall as any).identify(userId);
+      await Superwall.identify(userId);
       console.log('User identified:', userId);
     } catch (error) {
       console.error('Failed to identify user:', error);
@@ -197,7 +147,7 @@ export class SuperwallService {
         await this.initialize();
       }
 
-      await (Superwall as any).reset();
+      await Superwall.reset();
       console.log('Superwall reset');
     } catch (error) {
       console.error('Failed to reset Superwall:', error);

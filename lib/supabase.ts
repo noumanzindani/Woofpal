@@ -4,7 +4,6 @@ const SUPABASE_URL = 'https://azkiqhynhpkmmlxqaioe.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF6a2lxaHluaHBrbW1seHFhaW9lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NDk3MjcsImV4cCI6MjA3NjAyNTcyN30.fgLuX2FvJbgVBiVXSI4QUfjXA6ktpJuzv_Ig03o9Zr0';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-export { SUPABASE_ANON_KEY };
 
 // Edge function URLs
 export const EDGE_FUNCTION_URLS = {
