@@ -180,11 +180,31 @@ function AppContent() {
 
     const subscription = AppState.addEventListener('change', handleAppStateChange);
 
+    // Add aggressive subscription checking every 30 seconds
+    const aggressiveCheckInterval = setInterval(async () => {
+      if (isAuthenticated && user) {
+        console.log('[AppContent] Running aggressive subscription check');
+        try {
+          const currentStatus = await userService.getSubscriptionStatus();
+          if (currentStatus === 'inactive' && user?.hasActiveSubscription) {
+            console.log('[AppContent] Aggressive check: subscription is inactive, forcing logout');
+            // Force logout and clear storage
+            await AsyncStorage.clear();
+            console.log('[AppContent] Storage cleared due to aggressive subscription check');
+            router.replace('/auth/welcome');
+          }
+        } catch (error) {
+          console.error('[AppContent] Error in aggressive subscription check:', error);
+        }
+      }
+    }, 30000); // Check every 30 seconds
+
     // Cleanup on unmount
     return () => {
       console.log('[AppContent] Stopping subscription status polling');
       userService.stopSubscriptionPolling();
       subscription?.remove();
+      clearInterval(aggressiveCheckInterval);
     };
   }, [isAuthenticated, user, router]);
 
