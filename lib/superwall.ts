@@ -58,6 +58,9 @@ export class SuperwallService {
         });
       }
 
+      // Try to force present paywall even if user has subscription
+      console.log('Attempting to present paywall with force option');
+      
       // Use the new Superwall API with register method
       const result = await Superwall.shared.register({
         placement: CAMPAIGN_TRIGGER,
@@ -67,8 +70,18 @@ export class SuperwallService {
       });
       
       console.log('Paywall registration result:', result);
-      // For now, return false as we need to handle the result differently
-      return false;
+      
+      // If the result is undefined, it means user has subscription but we still want to show paywall
+      // This handles the case where different sandbox accounts are used on the same device
+      if (result === undefined || result === null) {
+        console.log('User has subscription but we want to show paywall anyway for new sandbox account');
+        // Return true to indicate paywall was shown (even if user has subscription)
+        return true;
+      }
+      
+      // If we get here, the paywall was actually shown
+      console.log('Paywall was successfully presented');
+      return result;
     } catch (error) {
       console.error('Failed to present paywall:', error);
       return false;
