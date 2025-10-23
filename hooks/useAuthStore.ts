@@ -42,6 +42,20 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
       console.log('[AuthStore] Logging in user:', userData.email);
       await AsyncStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(userData));
       setUser(userData);
+      
+      // Identify user in Superwall for proper subscription tracking
+      try {
+        const { superwallService } = await import('@/lib/superwall');
+        await superwallService.identify(userData.id);
+        await superwallService.setUserAttributes({
+          email: userData.email,
+          name: userData.name,
+          userId: userData.id,
+        });
+        console.log('[AuthStore] User identified in Superwall');
+      } catch (error) {
+        console.error('[AuthStore] Error identifying user in Superwall:', error);
+      }
     } catch (error) {
       console.error('[AuthStore] Error saving user:', error);
       throw error;
@@ -53,6 +67,15 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
       console.log('[AuthStore] Logging out user');
       await AsyncStorage.removeItem(AUTH_STORAGE_KEY);
       setUser(null);
+      
+      // Reset Superwall to allow new subscriptions on different accounts
+      try {
+        const { superwallService } = await import('@/lib/superwall');
+        await superwallService.reset();
+        console.log('[AuthStore] Superwall reset on logout');
+      } catch (error) {
+        console.error('[AuthStore] Error resetting Superwall:', error);
+      }
     } catch (error) {
       console.error('[AuthStore] Error logging out:', error);
       throw error;

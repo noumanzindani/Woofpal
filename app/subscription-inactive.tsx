@@ -101,6 +101,9 @@ export default function SubscriptionInactiveScreen() {
     try {
       console.log('[SubscriptionInactive] Presenting paywall');
       
+      // Reset Superwall to ensure fresh paywall presentation
+      await superwallService.reset();
+      
       // Set user attributes for Superwall
       if (user) {
         await superwallService.setUserAttributes({
