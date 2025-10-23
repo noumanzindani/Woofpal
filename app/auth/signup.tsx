@@ -65,7 +65,7 @@ export default function SignupScreen() {
         router.replace('/(tabs)');
       } else {
         console.log('[Signup] Inactive subscription, presenting paywall');
-        // Reset Superwall to ensure fresh paywall presentation
+        // Reset Superwall first to clear any cached data
         await superwallService.reset();
         
         // Set user attributes for Superwall
