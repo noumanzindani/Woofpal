@@ -15,6 +15,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { superwallService } from "@/lib/superwall";
 import { notificationService } from "@/lib/notifications";
 import { userService } from "@/lib/userService";
+import { syncSuperwallIdentityGuard, isSuperwallIdentitySet, resetSuperwallIdentityFlag } from "@/lib/superwallIdentity";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -53,6 +54,7 @@ function AppContent() {
   const [isReady, setIsReady] = useState(false);
   const [forceReady, setForceReady] = useState(false);
   const [languageSelected, setLanguageSelected] = useState<boolean | null>(null);
+  const [superwallIdentitySet, setSuperwallIdentitySet] = useState(false);
   const router = useRouter();
   const segments = useSegments();
 
@@ -197,6 +199,21 @@ function AppContent() {
       clearInterval(aggressiveCheckInterval);
     };
   }, [isAuthenticated, user, router]);
+
+  // Superwall identity synchronization effect
+  useEffect(() => {
+    if (isAuthenticated && user?.id && !superwallIdentitySet) {
+      console.log('[AppContent] Syncing Superwall identity for user:', user.id);
+      // Each user gets their own Superwall identity
+      syncSuperwallIdentityGuard(user.id);
+      setSuperwallIdentitySet(true);
+    } else if (!isAuthenticated) {
+      // Reset identity flag when user logs out
+      console.log('[AppContent] User logged out, resetting Superwall identity flag');
+      resetSuperwallIdentityFlag();
+      setSuperwallIdentitySet(false);
+    }
+  }, [isAuthenticated, user?.id, superwallIdentitySet]);
 
   useEffect(() => {
     if (!isReady && !forceReady) return;

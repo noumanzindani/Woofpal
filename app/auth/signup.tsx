@@ -8,6 +8,8 @@ import { useLocalization } from '@/hooks/useLocalization';
 import { useAuth } from '@/hooks/useAuthStore';
 import { superwallService } from '@/lib/superwall';
 import { userService } from '@/lib/userService';
+import { ensureSuperwallIdentity } from '@/lib/superwallIdentity';
+import { showPaywall, forceSubscriptionReset } from '@/lib/paywallHelper';
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -65,11 +67,12 @@ export default function SignupScreen() {
         router.replace('/(tabs)');
       } else {
         console.log('[Signup] Inactive subscription, presenting paywall');
-        // Reset Superwall first to clear any cached data
-        await superwallService.reset();
         
-        // Wait a moment for Superwall to clear its cache
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        // CRITICAL: Ensure Superwall identity is properly set for this user
+        await ensureSuperwallIdentity(result.id);
+        
+        // Force subscription reset to ensure paywall shows
+        await forceSubscriptionReset();
         
         // Set user attributes for Superwall
         await superwallService.setUserAttributes({
@@ -81,15 +84,19 @@ export default function SignupScreen() {
         // Identify user in Superwall
         await superwallService.identify(result.id);
         
-        // Present paywall
-        const paywallResult = await superwallService.presentPaywall();
+        // Present paywall using the new helper
+        const paywallResult = await showPaywall('campaign_trigger');
         
-        console.log('[Signup] Paywall result:', paywallResult);
-        
-        // For now, always navigate to subscription-inactive page
-        // The subscription status will be updated via webhook when user actually subscribes
-        console.log('[Signup] User closed paywall, navigating to subscription page');
-        router.replace('/subscription-inactive');
+        if (paywallResult) {
+          // User subscribed, update Supabase subscription status
+          await userService.updateSubscriptionStatus(supabaseUser.id, 'active');
+          console.log('[Signup] User subscribed, navigating to app');
+          router.replace('/(tabs)');
+        } else {
+          // User closed paywall, navigate to locked page
+          console.log('[Signup] User closed paywall, navigating to locked page');
+          router.replace('/subscription-inactive');
+        }
       }
     } catch (error: any) {
       console.error('[Signup] Signup error:', error);

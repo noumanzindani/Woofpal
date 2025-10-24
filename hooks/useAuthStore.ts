@@ -51,39 +51,8 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   const logout = useCallback(async () => {
     try {
       console.log('[AuthStore] Logging out user');
-      
-      // Clear ALL stored data to ensure clean state
       await AsyncStorage.removeItem(AUTH_STORAGE_KEY);
-      await AsyncStorage.removeItem('user_id');
-      await AsyncStorage.removeItem('subscription_status');
-      await AsyncStorage.removeItem('hasActiveSubscription');
-      
-      // Clear any other potential cached data
-      const keys = await AsyncStorage.getAllKeys();
-      const authKeys = keys.filter(key => 
-        key.includes('user') || 
-        key.includes('auth') || 
-        key.includes('subscription') ||
-        key.includes('superwall')
-      );
-      
-      if (authKeys.length > 0) {
-        await AsyncStorage.multiRemove(authKeys);
-        console.log('[AuthStore] Cleared additional auth keys:', authKeys);
-      }
-      
       setUser(null);
-      
-      // Reset Superwall to clear any cached subscription data
-      try {
-        const { superwallService } = await import('@/lib/superwall');
-        await superwallService.reset();
-        console.log('[AuthStore] Superwall reset completed');
-      } catch (error) {
-        console.error('[AuthStore] Failed to reset Superwall:', error);
-      }
-      
-      console.log('[AuthStore] User logged out successfully with complete data clear');
     } catch (error) {
       console.error('[AuthStore] Error logging out:', error);
       throw error;

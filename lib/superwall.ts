@@ -1,4 +1,6 @@
 import Superwall from '@superwall/react-native-superwall';
+import { ensureSuperwallIdentity } from './superwallIdentity';
+import { forceSubscriptionReset } from './paywallHelper';
 
 // Superwall configuration
 const SUPERWALL_API_KEY = 'pk_aHaQlcW2FDrxwJPlaleL-';
@@ -40,10 +42,17 @@ export class SuperwallService {
     }
   }
 
-  public async presentPaywall(): Promise<boolean> {
+  public async presentPaywall(userId?: string): Promise<boolean> {
     try {
       if (!this.isInitialized) {
         await this.initialize();
+      }
+
+      // If userId is provided, ensure proper identity management
+      if (userId) {
+        console.log('[SuperwallService] Ensuring identity for user:', userId);
+        await ensureSuperwallIdentity(userId);
+        await forceSubscriptionReset();
       }
 
       // Check if Superwall methods are available
@@ -58,49 +67,17 @@ export class SuperwallService {
         });
       }
 
-        // Check what methods are available on Superwall
-        console.log('Superwall object:', Superwall);
-        console.log('Superwall.shared:', Superwall.shared);
-        console.log('Available Superwall methods:', Superwall.shared ? Object.keys(Superwall.shared) : 'No shared object');
-        
-        // Try the correct Superwall API approach using the actual method structure
-        try {
-          console.log('Attempting to present paywall with placement:', CAMPAIGN_TRIGGER);
-          
-          let result;
-          
-          // Use the correct Superwall API structure based on the console output
-          if (Superwall.shared && Superwall.shared.eventEmitter && Superwall.shared.eventEmitter._nativeModule) {
-            const nativeModule = Superwall.shared.eventEmitter._nativeModule;
-            console.log('Available native module methods:', Object.keys(nativeModule));
-            
-            // Try the register method which is available
-            if (typeof nativeModule.register === 'function') {
-              console.log('Using nativeModule.register method');
-              result = await nativeModule.register({
-                placement: CAMPAIGN_TRIGGER,
-                feature: () => {
-                  console.log('Feature accessed - forcing paywall presentation');
-                  return false; // Force paywall presentation
-                }
-              });
-            } else {
-              console.log('Register method not available on native module');
-              return false;
-            }
-          } else {
-            console.log('Native module not available');
-            return false;
-          }
-          
-          console.log('Paywall result:', result);
-          // Return the actual result from Superwall, don't default to true
-          return result;
-          
-        } catch (error) {
-          console.error('Superwall paywall presentation failed:', error);
-          return false;
+      // Use the new Superwall API with register method
+      const result = await Superwall.shared.register({
+        placement: CAMPAIGN_TRIGGER,
+        feature: () => {
+          console.log('Feature accessed - user has subscription');
         }
+      });
+      
+      console.log('Paywall registration result:', result);
+      // For now, return false as we need to handle the result differently
+      return false;
     } catch (error) {
       console.error('Failed to present paywall:', error);
       return false;
@@ -135,19 +112,14 @@ export class SuperwallService {
         await this.initialize();
       }
 
-      // Use the correct Superwall API structure
-      if (Superwall && Superwall.shared && Superwall.shared.eventEmitter && Superwall.shared.eventEmitter._nativeModule) {
-        const nativeModule = Superwall.shared.eventEmitter._nativeModule;
-        
-        if (typeof nativeModule.setUserAttributes === 'function') {
-          await nativeModule.setUserAttributes(attributes);
-          console.log('User attributes set:', attributes);
-        } else {
-          console.warn('setUserAttributes method not available');
-        }
-      } else {
+      // Check if Superwall methods are available
+      if (!Superwall || !Superwall.shared || typeof Superwall.shared.setUserAttributes !== 'function') {
         console.warn('Superwall SDK not available - skipping setUserAttributes');
+        return;
       }
+
+      await Superwall.shared.setUserAttributes(attributes);
+      console.log('User attributes set:', attributes);
     } catch (error) {
       console.error('Failed to set user attributes:', error);
     }
@@ -159,19 +131,14 @@ export class SuperwallService {
         await this.initialize();
       }
 
-      // Use the correct Superwall API structure
-      if (Superwall && Superwall.shared && Superwall.shared.eventEmitter && Superwall.shared.eventEmitter._nativeModule) {
-        const nativeModule = Superwall.shared.eventEmitter._nativeModule;
-        
-        if (typeof nativeModule.identify === 'function') {
-          await nativeModule.identify({ userId });
-          console.log('User identified:', userId);
-        } else {
-          console.warn('identify method not available');
-        }
-      } else {
+      // Check if Superwall methods are available
+      if (!Superwall || !Superwall.shared || typeof Superwall.shared.identify !== 'function') {
         console.warn('Superwall SDK not available - skipping identify');
+        return;
       }
+
+      await Superwall.shared.identify({ userId });
+      console.log('User identified:', userId);
     } catch (error) {
       console.error('Failed to identify user:', error);
     }
@@ -183,43 +150,14 @@ export class SuperwallService {
         await this.initialize();
       }
 
-      // Use the correct Superwall API structure
-      if (Superwall && Superwall.shared && Superwall.shared.eventEmitter && Superwall.shared.eventEmitter._nativeModule) {
-        const nativeModule = Superwall.shared.eventEmitter._nativeModule;
-        
-        // Reset Superwall
-        if (typeof nativeModule.reset === 'function') {
-          await nativeModule.reset();
-          console.log('Superwall reset completed');
-        }
-
-        // Also try to clear user attributes
-        if (typeof nativeModule.setUserAttributes === 'function') {
-          await nativeModule.setUserAttributes({});
-          console.log('Superwall user attributes cleared');
-        }
-
-        // Try to clear device-level subscription cache
-        try {
-          // Force clear any cached subscription data
-          if (typeof nativeModule.setUserAttributes === 'function') {
-            await nativeModule.setUserAttributes({
-              'subscription_status': 'inactive',
-              'has_subscription': false,
-              'device_subscription_cleared': true
-            });
-            console.log('Device subscription cache cleared');
-          }
-        } catch (error) {
-          console.log('Could not clear device subscription cache:', error);
-        }
-      } else {
+      // Check if Superwall methods are available
+      if (!Superwall || !Superwall.shared || typeof Superwall.shared.reset !== 'function') {
         console.warn('Superwall SDK not available - skipping reset');
+        return;
       }
 
-      // Reset the instance to ensure clean state
-      this.isInitialized = false;
-      console.log('Superwall service reset completed');
+      await Superwall.shared.reset();
+      console.log('Superwall reset');
     } catch (error) {
       console.error('Failed to reset Superwall:', error);
     }

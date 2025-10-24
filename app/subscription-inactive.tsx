@@ -8,6 +8,8 @@ import { useAuth } from '@/hooks/useAuthStore';
 import { useRouter } from 'expo-router';
 import { superwallService } from '@/lib/superwall';
 import { userService } from '@/lib/userService';
+import { ensureSuperwallIdentity } from '@/lib/superwallIdentity';
+import { showPaywall, forceSubscriptionReset } from '@/lib/paywallHelper';
 
 export default function SubscriptionInactiveScreen() {
   const { t } = useLocalization();
@@ -39,6 +41,12 @@ export default function SubscriptionInactiveScreen() {
           );
           return;
         }
+      }
+      
+      // Ensure proper identity management before restore
+      if (user) {
+        await ensureSuperwallIdentity(user.id);
+        await forceSubscriptionReset();
       }
       
       // Try to restore purchases through Superwall
@@ -101,14 +109,12 @@ export default function SubscriptionInactiveScreen() {
     try {
       console.log('[SubscriptionInactive] Presenting paywall');
       
-      // Reset Superwall first to clear any cached data
-      await superwallService.reset();
-      
-      // Wait a moment for Superwall to clear its cache
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Set user attributes for Superwall
       if (user) {
+        // CRITICAL: Ensure proper identity management
+        await ensureSuperwallIdentity(user.id);
+        await forceSubscriptionReset();
+        
+        // Set user attributes for Superwall
         await superwallService.setUserAttributes({
           email: user.email,
           name: user.name,
@@ -119,8 +125,8 @@ export default function SubscriptionInactiveScreen() {
         await superwallService.identify(user.id);
       }
       
-      // Present paywall
-      const paywallResult = await superwallService.presentPaywall();
+      // Present paywall using the new helper
+      const paywallResult = await showPaywall('campaign_trigger');
       
       if (paywallResult) {
         // User subscribed, update Supabase and navigate to main app
