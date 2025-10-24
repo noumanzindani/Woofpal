@@ -210,7 +210,9 @@ function AppContent() {
     } else if (!isAuthenticated) {
       // Reset identity flag when user logs out
       console.log('[AppContent] User logged out, resetting Superwall identity flag');
-      resetSuperwallIdentityFlag();
+      resetSuperwallIdentityFlag().catch(error => {
+        console.error('[AppContent] Error resetting Superwall identity flag:', error);
+      });
       setSuperwallIdentitySet(false);
     }
   }, [isAuthenticated, user?.id, superwallIdentitySet]);
