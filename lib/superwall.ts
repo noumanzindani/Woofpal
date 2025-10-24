@@ -32,11 +32,16 @@ export class SuperwallService {
         return;
       }
 
+      console.log('[SuperwallService] Initializing Superwall with API key:', SUPERWALL_API_KEY);
       await Superwall.configure({ apiKey: SUPERWALL_API_KEY });
       this.isInitialized = true;
-      console.log('Superwall initialized successfully');
+      console.log('[SuperwallService] Superwall initialized successfully');
+      
+      // Log Superwall.shared availability
+      console.log('[SuperwallService] Superwall.shared available:', !!Superwall.shared);
+      console.log('[SuperwallService] Superwall.shared.register available:', typeof Superwall.shared?.register);
     } catch (error) {
-      console.error('Failed to initialize Superwall:', error);
+      console.error('[SuperwallService] Failed to initialize Superwall:', error);
       // Don't throw error in development - just log it
       this.isInitialized = true;
     }

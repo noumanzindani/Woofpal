@@ -39,18 +39,31 @@ export async function showPaywall(placement: string): Promise<boolean> {
     
     // Then show paywall
     console.log('🎯 [PaywallHelper] Registering placement:', placement);
-    const result = await Superwall.shared.register({ 
-      placement, 
-      feature: () => {
-        console.log('🎯 [PaywallHelper] Feature accessed - user has subscription');
-      }
-    });
     
-    console.log('🎯 [PaywallHelper] Paywall registration completed, result:', result);
+    // Add a small delay to ensure subscription status is set
+    await new Promise(resolve => setTimeout(resolve, 500));
     
-    // For now, return false as we need to handle the result differently
-    // In a real implementation, you would check the result to determine if user subscribed
-    return false;
+    // Check if Superwall is properly configured
+    console.log('🎯 [PaywallHelper] Superwall.shared available:', !!Superwall.shared);
+    console.log('🎯 [PaywallHelper] Superwall.shared.register available:', typeof Superwall.shared?.register);
+    
+    // Try using presentPaywall method instead of register
+    if (typeof Superwall.shared?.presentPaywall === 'function') {
+      console.log('🎯 [PaywallHelper] Using presentPaywall method');
+      const result = await Superwall.shared.presentPaywall(placement);
+      console.log('🎯 [PaywallHelper] Paywall presentation completed, result:', result);
+      return result || false;
+    } else {
+      console.log('🎯 [PaywallHelper] Using register method');
+      const result = await Superwall.shared.register({ 
+        placement, 
+        feature: () => {
+          console.log('🎯 [PaywallHelper] Feature accessed - user has subscription');
+        }
+      });
+      console.log('🎯 [PaywallHelper] Paywall registration completed, result:', result);
+      return false;
+    }
   } catch (error) {
     console.error('❌ [PaywallHelper] Error showing paywall:', error);
     return false;
