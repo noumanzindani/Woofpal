@@ -55,16 +55,6 @@ export default function WelcomeScreen() {
                 </LinearGradient>
               </TouchableOpacity>
 
-              {/* TEST BUTTON - Skip Questionnaire */}
-              <TouchableOpacity
-                style={styles.testButton}
-                onPress={() => router.push('/auth/signup')}
-              >
-                <Text style={styles.testButtonText}>
-                  🧪 Skip Questionnaire (Test)
-                </Text>
-              </TouchableOpacity>
-
               <TouchableOpacity
                 style={styles.secondaryButton}
                 onPress={() => router.push('/auth/login')}
@@ -158,20 +148,5 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: '#153A2A',
-  },
-  testButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    backgroundColor: '#FF6B35',
-    borderWidth: 2,
-    borderColor: '#FF6B35',
-    alignItems: 'center',
-    marginVertical: 8,
-  },
-  testButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
   },
 });
