@@ -33,13 +33,28 @@ export class SuperwallService {
       }
 
       console.log('[SuperwallService] Initializing Superwall with API key:', SUPERWALL_API_KEY);
-      await Superwall.configure({ apiKey: SUPERWALL_API_KEY });
+      
+      // Try different configuration methods
+      try {
+        await Superwall.configure({ apiKey: SUPERWALL_API_KEY });
+        console.log('[SuperwallService] Superwall configured with object');
+      } catch (e1) {
+        try {
+          await Superwall.configure(SUPERWALL_API_KEY);
+          console.log('[SuperwallService] Superwall configured with string');
+        } catch (e2) {
+          console.error('[SuperwallService] Failed to configure Superwall:', e2);
+          throw e2;
+        }
+      }
+      
       this.isInitialized = true;
       console.log('[SuperwallService] Superwall initialized successfully');
       
       // Log Superwall.shared availability
       console.log('[SuperwallService] Superwall.shared available:', !!Superwall.shared);
       console.log('[SuperwallService] Superwall.shared.register available:', typeof Superwall.shared?.register);
+      console.log('[SuperwallService] Superwall.shared.presentPaywall available:', typeof Superwall.shared?.presentPaywall);
     } catch (error) {
       console.error('[SuperwallService] Failed to initialize Superwall:', error);
       // Don't throw error in development - just log it

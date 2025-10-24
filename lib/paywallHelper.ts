@@ -47,13 +47,13 @@ export async function showPaywall(placement: string): Promise<boolean> {
     console.log('🎯 [PaywallHelper] Superwall.shared available:', !!Superwall.shared);
     console.log('🎯 [PaywallHelper] Superwall.shared.register available:', typeof Superwall.shared?.register);
     
-    // Try using presentPaywall method instead of register
+    // Try different Superwall methods
     if (typeof Superwall.shared?.presentPaywall === 'function') {
       console.log('🎯 [PaywallHelper] Using presentPaywall method');
       const result = await Superwall.shared.presentPaywall(placement);
       console.log('🎯 [PaywallHelper] Paywall presentation completed, result:', result);
       return result || false;
-    } else {
+    } else if (typeof Superwall.shared?.register === 'function') {
       console.log('🎯 [PaywallHelper] Using register method');
       const result = await Superwall.shared.register({ 
         placement, 
@@ -62,6 +62,14 @@ export async function showPaywall(placement: string): Promise<boolean> {
         }
       });
       console.log('🎯 [PaywallHelper] Paywall registration completed, result:', result);
+      return false;
+    } else if (typeof Superwall?.presentPaywall === 'function') {
+      console.log('🎯 [PaywallHelper] Using direct Superwall.presentPaywall method');
+      const result = await Superwall.presentPaywall(placement);
+      console.log('🎯 [PaywallHelper] Direct paywall presentation completed, result:', result);
+      return result || false;
+    } else {
+      console.warn('🎯 [PaywallHelper] No valid Superwall method found');
       return false;
     }
   } catch (error) {
