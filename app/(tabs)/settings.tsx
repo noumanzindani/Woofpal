@@ -258,10 +258,10 @@ export default function SettingsScreen() {
               () => {
                 Alert.alert(
                   'Send Feedback',
-                  'We\'d love to hear from you! Please send your feedback to support@woofpal.com',
+                  'We\'d love to hear from you! Please send your feedback to woofpal@dingirnibiru.com',
                   [
                     { text: 'Cancel', style: 'cancel' },
-                    { text: 'Open Email', onPress: () => Linking.openURL('mailto:support@woofpal.com?subject=WoofPal Feedback') }
+                    { text: 'Open Email', onPress: () => Linking.openURL('mailto:woofpal@dingirnibiru.com?subject=WoofPal Feedback') }
                   ]
                 );
               }

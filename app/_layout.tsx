@@ -240,7 +240,8 @@ function AppContent() {
     });
     
     // Debug: Check if user has inactive subscription but is not on subscription page
-    if (isAuthenticated && user && !user?.hasActiveSubscription && !inSubscriptionInactive && !inAuthGroup) {
+    // BUT allow users to stay on auth pages to complete signup/paywall flow
+    if (isAuthenticated && user && !user?.hasActiveSubscription && !inSubscriptionInactive && !inAuthGroup && !inQuestionnaire) {
       console.log('[AppContent] FORCING redirect to subscription page - user has inactive subscription');
       router.replace('/subscription-inactive');
       return;
@@ -260,9 +261,12 @@ function AppContent() {
         router.replace('/auth/welcome');
       }
     } else if (isAuthenticated && !user?.hasActiveSubscription) {
-      // User is authenticated but has no active subscription - ALWAYS redirect to subscription page
-      console.log('[AppContent] User authenticated but no subscription, redirecting to subscription page');
-      router.replace('/subscription-inactive');
+      // User is authenticated but has no active subscription - redirect to subscription page
+      // BUT allow users to stay on auth pages to complete signup/paywall flow
+      if (!inAuthGroup && !inQuestionnaire) {
+        console.log('[AppContent] User authenticated but no subscription, redirecting to subscription page');
+        router.replace('/subscription-inactive');
+      }
     } else if (isAuthenticated && user?.hasActiveSubscription) {
       // User has active subscription, ensure they're not on subscription page
       if (inSubscriptionInactive) {
