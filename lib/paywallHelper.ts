@@ -27,7 +27,12 @@ export async function showPaywall(placement: string) {
     
     // Then show paywall
     console.log('🎯 [PaywallHelper] Registering placement:', placement);
-    await Superwall.shared.register({ placement, feature: 'subscription' });
+    await Superwall.shared.register({ 
+      placement, 
+      feature: () => {
+        console.log('🎯 [PaywallHelper] Feature accessed - user has subscription');
+      }
+    });
     
     console.log('🎯 [PaywallHelper] Paywall registration completed');
   } catch (error) {
