@@ -1,6 +1,7 @@
 import Superwall from '@superwall/react-native-superwall';
 import { ensureSuperwallIdentity } from './superwallIdentity';
 import { forceSubscriptionReset } from './paywallHelper';
+import { safeSuperwallCall, getSafeSuperwallShared, safeCheckMethod } from './superwallSafe';
 
 // Superwall configuration
 const SUPERWALL_API_KEY = 'pk_aHaQlcW2FDrxwJPlaleL-';
@@ -24,163 +25,229 @@ export class SuperwallService {
       return;
     }
 
-    try {
-      // Check if Superwall is available
-      if (!Superwall || typeof Superwall.configure !== 'function') {
-        console.warn('Superwall SDK not available - using development build without native modules');
-        this.isInitialized = true;
-        return;
-      }
-
-      console.log('[SuperwallService] Initializing Superwall with API key:', SUPERWALL_API_KEY);
-      
-      // Try different configuration methods
-      try {
-        await Superwall.configure({ apiKey: SUPERWALL_API_KEY });
-        console.log('[SuperwallService] Superwall configured with object');
-      } catch (e1) {
-        try {
-          await Superwall.configure(SUPERWALL_API_KEY);
-          console.log('[SuperwallService] Superwall configured with string');
-        } catch (e2) {
-          console.error('[SuperwallService] Failed to configure Superwall:', e2);
-          throw e2;
+    await safeSuperwallCall(
+      async () => {
+        // Check if Superwall is available
+        if (!Superwall || typeof (Superwall as any).configure !== 'function') {
+          console.warn('[SuperwallService] Superwall SDK not available - using development build without native modules');
+          this.isInitialized = true;
+          return;
         }
-      }
-      
-      this.isInitialized = true;
-      console.log('[SuperwallService] Superwall initialized successfully');
-      
-      // Log Superwall.shared availability
-      console.log('[SuperwallService] Superwall.shared available:', !!Superwall.shared);
-      console.log('[SuperwallService] Superwall.shared.register available:', typeof Superwall.shared?.register);
-      console.log('[SuperwallService] Superwall.shared.presentPaywall available:', typeof Superwall.shared?.presentPaywall);
-    } catch (error) {
-      console.error('[SuperwallService] Failed to initialize Superwall:', error);
-      // Don't throw error in development - just log it
+
+        console.log('[SuperwallService] Initializing Superwall with API key:', SUPERWALL_API_KEY);
+        
+        // Try different configuration methods with safe wrapper
+        const configured = await safeSuperwallCall(
+          async () => {
+            await (Superwall as any).configure({ apiKey: SUPERWALL_API_KEY });
+            console.log('[SuperwallService] Superwall configured with object');
+            return true;
+          },
+          'configure (object)',
+          false
+        );
+
+        if (!configured) {
+          await safeSuperwallCall(
+            async () => {
+              await (Superwall as any).configure(SUPERWALL_API_KEY);
+              console.log('[SuperwallService] Superwall configured with string');
+              return true;
+            },
+            'configure (string)',
+            false
+          );
+        }
+        
+        this.isInitialized = true;
+        console.log('[SuperwallService] Superwall initialized successfully');
+        
+        // Log Superwall.shared availability safely
+        const swShared = getSafeSuperwallShared();
+        console.log('[SuperwallService] Superwall.shared available:', !!swShared);
+        console.log('[SuperwallService] Superwall.shared.register available:', safeCheckMethod(['shared', 'register']));
+        console.log('[SuperwallService] Superwall.shared.presentPaywall available:', safeCheckMethod(['shared', 'presentPaywall']));
+      },
+      'initialize',
+      undefined
+    );
+
+    // Mark as initialized even if it failed to prevent retry loops
+    if (!this.isInitialized) {
       this.isInitialized = true;
     }
   }
 
   public async presentPaywall(userId?: string): Promise<boolean> {
-    try {
-      if (!this.isInitialized) {
-        await this.initialize();
-      }
-
-      // If userId is provided, ensure proper identity management
-      if (userId) {
-        console.log('[SuperwallService] Ensuring identity for user:', userId);
-        await ensureSuperwallIdentity(userId);
-        await forceSubscriptionReset();
-      }
-
-      // Check if Superwall methods are available
-      if (!Superwall || typeof Superwall.shared?.register !== 'function') {
-        console.warn('Superwall SDK not available - simulating paywall presentation');
-        // Simulate paywall for development
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            console.log('Simulated paywall - user would see paywall here');
-            resolve(false); // Return false to simulate user not purchasing
-          }, 1000);
-        });
-      }
-
-      // Use the new Superwall API with register method
-      const result = await Superwall.shared.register({
-        placement: CAMPAIGN_TRIGGER,
-        feature: () => {
-          console.log('Feature accessed - user has subscription');
+    return safeSuperwallCall(
+      async () => {
+        if (!this.isInitialized) {
+          await this.initialize();
         }
-      });
-      
-      console.log('Paywall registration result:', result);
-      // For now, return false as we need to handle the result differently
-      return false;
-    } catch (error) {
-      console.error('Failed to present paywall:', error);
-      return false;
-    }
+
+        // If userId is provided, ensure proper identity management
+        if (userId) {
+          console.log('[SuperwallService] Ensuring identity for user:', userId);
+          await ensureSuperwallIdentity(userId);
+          await forceSubscriptionReset();
+        }
+
+        // Check if Superwall methods are available
+        const swShared = getSafeSuperwallShared();
+        if (!swShared || !safeCheckMethod(['shared', 'register'])) {
+          console.warn('[SuperwallService] Superwall SDK not available - simulating paywall presentation');
+          // Simulate paywall for development
+          return new Promise<boolean>((resolve) => {
+            setTimeout(() => {
+              console.log('[SuperwallService] Simulated paywall - user would see paywall here');
+              resolve(false); // Return false to simulate user not purchasing
+            }, 1000);
+          });
+        }
+
+        // Use the new Superwall API with register method - wrapped in safe call
+        const result = await safeSuperwallCall(
+          async () => {
+            return await swShared.register({
+              placement: CAMPAIGN_TRIGGER,
+              feature: () => {
+                console.log('[SuperwallService] Feature accessed - user has subscription');
+              }
+            });
+          },
+          'register paywall',
+          null
+        );
+        
+        console.log('[SuperwallService] Paywall registration result:', result);
+        // For now, return false as we need to handle the result differently
+        return false;
+      },
+      'presentPaywall',
+      false
+    );
   }
 
   public async restorePurchases(): Promise<boolean> {
-    try {
-      if (!this.isInitialized) {
-        await this.initialize();
-      }
+    return safeSuperwallCall(
+      async () => {
+        if (!this.isInitialized) {
+          await this.initialize();
+        }
 
-      // Check if Superwall methods are available
-      if (!Superwall || !Superwall.shared) {
-        console.warn('Superwall SDK not available - simulating restore purchases');
-        return false; // Simulate no purchases to restore
-      }
+        // Check if Superwall methods are available
+        const swShared = getSafeSuperwallShared();
+        if (!swShared) {
+          console.warn('[SuperwallService] Superwall SDK not available - simulating restore purchases');
+          return false; // Simulate no purchases to restore
+        }
 
-      // Superwall handles purchases automatically, so we just return false
-      // The actual purchase restoration is handled by the SDK internally
-      console.log('Restore purchases - handled by Superwall SDK');
-      return false;
-    } catch (error) {
-      console.error('Failed to restore purchases:', error);
-      return false;
-    }
+        // Check if restorePurchases method exists
+        if (!safeCheckMethod(['shared', 'restorePurchases'])) {
+          console.warn('[SuperwallService] restorePurchases method not available');
+          return false;
+        }
+
+        // Call restorePurchases safely
+        const result = await safeSuperwallCall(
+          async () => {
+            return await swShared.restorePurchases();
+          },
+          'restorePurchases',
+          { restored: false }
+        );
+
+        console.log('[SuperwallService] Restore purchases result:', result);
+        // Return whether purchases were restored
+        return (result as any)?.restored === true || false;
+      },
+      'restorePurchases',
+      false
+    );
   }
 
   public async setUserAttributes(attributes: Record<string, any>): Promise<void> {
-    try {
-      if (!this.isInitialized) {
-        await this.initialize();
-      }
+    await safeSuperwallCall(
+      async () => {
+        if (!this.isInitialized) {
+          await this.initialize();
+        }
 
-      // Check if Superwall methods are available
-      if (!Superwall || !Superwall.shared || typeof Superwall.shared.setUserAttributes !== 'function') {
-        console.warn('Superwall SDK not available - skipping setUserAttributes');
-        return;
-      }
+        // Check if Superwall methods are available
+        const swShared = getSafeSuperwallShared();
+        if (!swShared || !safeCheckMethod(['shared', 'setUserAttributes'])) {
+          console.warn('[SuperwallService] Superwall SDK not available - skipping setUserAttributes');
+          return;
+        }
 
-      await Superwall.shared.setUserAttributes(attributes);
-      console.log('User attributes set:', attributes);
-    } catch (error) {
-      console.error('Failed to set user attributes:', error);
-    }
+        await safeSuperwallCall(
+          async () => {
+            await swShared.setUserAttributes(attributes);
+            console.log('[SuperwallService] User attributes set:', attributes);
+          },
+          'setUserAttributes',
+          undefined
+        );
+      },
+      'setUserAttributes',
+      undefined
+    );
   }
 
   public async identify(userId: string): Promise<void> {
-    try {
-      if (!this.isInitialized) {
-        await this.initialize();
-      }
+    await safeSuperwallCall(
+      async () => {
+        if (!this.isInitialized) {
+          await this.initialize();
+        }
 
-      // Check if Superwall methods are available
-      if (!Superwall || !Superwall.shared || typeof Superwall.shared.identify !== 'function') {
-        console.warn('Superwall SDK not available - skipping identify');
-        return;
-      }
+        // Check if Superwall methods are available
+        const swShared = getSafeSuperwallShared();
+        if (!swShared || !safeCheckMethod(['shared', 'identify'])) {
+          console.warn('[SuperwallService] Superwall SDK not available - skipping identify');
+          return;
+        }
 
-      await Superwall.shared.identify({ userId });
-      console.log('User identified:', userId);
-    } catch (error) {
-      console.error('Failed to identify user:', error);
-    }
+        await safeSuperwallCall(
+          async () => {
+            await swShared.identify({ userId });
+            console.log('[SuperwallService] User identified:', userId);
+          },
+          'identify',
+          undefined
+        );
+      },
+      'identify',
+      undefined
+    );
   }
 
   public async reset(): Promise<void> {
-    try {
-      if (!this.isInitialized) {
-        await this.initialize();
-      }
+    await safeSuperwallCall(
+      async () => {
+        if (!this.isInitialized) {
+          await this.initialize();
+        }
 
-      // Check if Superwall methods are available
-      if (!Superwall || !Superwall.shared || typeof Superwall.shared.reset !== 'function') {
-        console.warn('Superwall SDK not available - skipping reset');
-        return;
-      }
+        // Check if Superwall methods are available
+        const swShared = getSafeSuperwallShared();
+        if (!swShared || !safeCheckMethod(['shared', 'reset'])) {
+          console.warn('[SuperwallService] Superwall SDK not available - skipping reset');
+          return;
+        }
 
-      await Superwall.shared.reset();
-      console.log('Superwall reset');
-    } catch (error) {
-      console.error('Failed to reset Superwall:', error);
-    }
+        await safeSuperwallCall(
+          async () => {
+            await swShared.reset();
+            console.log('[SuperwallService] Superwall reset');
+          },
+          'reset',
+          undefined
+        );
+      },
+      'reset',
+      undefined
+    );
   }
 }
 
