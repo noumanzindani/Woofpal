@@ -10,6 +10,7 @@ import { superwallService } from '@/lib/superwall';
 import { userService } from '@/lib/userService';
 import { ensureSuperwallIdentity } from '@/lib/superwallIdentity';
 import { showPaywall, forceSubscriptionReset } from '@/lib/paywallHelper';
+import { facebookService } from '@/lib/facebookService';
 
 export default function SubscriptionInactiveScreen() {
   const { t } = useLocalization();
@@ -65,6 +66,12 @@ export default function SubscriptionInactiveScreen() {
           console.log('[SubscriptionInactive] Updated local subscription status');
         }
         
+        // Track restore purchase event in Facebook
+        facebookService.logEvent('fb_mobile_restore_purchase', {
+          content_name: 'Subscription Restore',
+          content_category: 'Subscription',
+        });
+        
         Alert.alert(
           'Success',
           'Your subscription has been restored successfully!',
@@ -109,8 +116,12 @@ export default function SubscriptionInactiveScreen() {
     try {
       console.log('[SubscriptionInactive] Presenting paywall');
       
-      if (user) {
-        // CRITICAL: Ensure proper identity management
+      // Check if Superwall SDK is available before attempting any operations
+      const { getSafeSuperwallShared } = await import('@/lib/superwallSafe');
+      const swShared = getSafeSuperwallShared();
+      
+      if (user && swShared) {
+        // CRITICAL: Ensure proper identity management (only if SDK is available)
         await ensureSuperwallIdentity(user.id);
         await forceSubscriptionReset();
         
@@ -123,29 +134,63 @@ export default function SubscriptionInactiveScreen() {
         
         // Identify user in Superwall
         await superwallService.identify(user.id);
+      } else if (user && !swShared) {
+        console.warn('[SubscriptionInactive] Superwall SDK not available, skipping identity setup');
       }
       
-      // Present paywall using the new helper
-      const paywallResult = await showPaywall('campaign_trigger');
+      // Track view plans event in Facebook
+      facebookService.logEvent('fb_mobile_content_view', {
+        content_name: 'Subscription Plans',
+        content_category: 'Paywall',
+      });
       
-      if (paywallResult) {
-        // User subscribed, update Supabase and navigate to main app
-        console.log('[SubscriptionInactive] User subscribed, updating database');
+      // Present paywall using the new helper
+      const paywallShown = await showPaywall('campaign_trigger');
+      
+      if (!paywallShown) {
+        // Paywall didn't show (SDK not available, timeout, or error)
+        console.log('[SubscriptionInactive] Paywall did not show - SDK may not be available or timed out');
+        Alert.alert(
+          'Error',
+          'Unable to load subscription plans. The Superwall SDK may not be properly initialized. Please try again or contact support.'
+        );
+        return;
+      }
+      
+      // Paywall was shown successfully
+      // Note: register() doesn't return purchase status, so we need to check subscription status
+      // Wait a moment for any potential purchase to process, then check status
+      console.log('[SubscriptionInactive] Paywall was shown, will check subscription status after delay...');
+      
+      // Wait a few seconds for paywall interaction and purchase processing to complete
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
+      // Check current subscription status after paywall
+      if (user) {
+        const currentStatus = await userService.getSubscriptionStatus();
+        console.log('[SubscriptionInactive] Subscription status after paywall:', currentStatus);
         
-        if (user) {
-          await userService.updateSubscriptionStatus(user.id, 'active');
-          console.log('[SubscriptionInactive] Updated subscription status in Supabase');
+        if (currentStatus === 'active') {
+          // User purchased subscription, update local state and navigate
+          console.log('[SubscriptionInactive] User subscribed, updating local state and database');
           
-          // Update local auth store immediately
+          // Update local auth store
           await updateSubscription(true);
           console.log('[SubscriptionInactive] Updated local subscription status');
+          
+          // Track subscription purchase event in Facebook
+          facebookService.logSubscription(9.99, 'USD', {
+            content_name: 'WoofPal Subscription',
+            content_category: 'Subscription',
+            subscription_period: 'monthly',
+          });
+          
+          console.log('[SubscriptionInactive] Navigating to app');
+          router.replace('/(tabs)');
+        } else {
+          // User didn't purchase or closed paywall, stay on this page
+          console.log('[SubscriptionInactive] User did not subscribe, staying on subscription page');
         }
-        
-        console.log('[SubscriptionInactive] Navigating to app');
-        router.replace('/(tabs)');
-      } else {
-        // User closed paywall, stay on this page
-        console.log('[SubscriptionInactive] User closed paywall, staying on subscription page');
       }
     } catch (error) {
       console.error('[SubscriptionInactive] Error presenting paywall:', error);

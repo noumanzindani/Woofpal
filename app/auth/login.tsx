@@ -5,8 +5,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 import { useLocalization } from '@/hooks/useLocalization';
-import { useAuth } from '@/hooks/useAuthStore';
+import { useAuth, User as AuthUser } from '@/hooks/useAuthStore';
 import { userService } from '@/lib/userService';
+import { User as SupabaseUser } from '@/lib/supabase';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -28,10 +29,23 @@ export default function LoginScreen() {
       const result = await userService.loginUser(email, password);
       console.log('[Login] Login successful:', result);
 
-      await login(result);
+      if (!result) {
+        Alert.alert(t('error'), t('invalidCredentials'));
+        return;
+      }
+
+      // Convert Supabase User to Auth User
+      const authUser: AuthUser = {
+        id: result.id,
+        email: result.email,
+        name: result.name,
+        hasActiveSubscription: result.subscription_status === 'active'
+      };
+
+      await login(authUser);
       console.log('[Login] User logged in');
 
-      if (!result.hasActiveSubscription) {
+      if (!authUser.hasActiveSubscription) {
         console.log('[Login] User has inactive subscription, redirecting to subscription page');
         router.replace('/subscription-inactive');
         return;

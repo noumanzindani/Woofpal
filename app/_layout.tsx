@@ -4,6 +4,17 @@ import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect, useState } from "react";
 import { StyleSheet, View, Text, AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+
+// Increase max listeners to prevent memory leak warnings
+// This is needed because Superwall SDK and other services use EventEmitters
+try {
+  const { EventEmitter } = require('events');
+  if (EventEmitter && EventEmitter.defaultMaxListeners !== undefined) {
+    EventEmitter.defaultMaxListeners = 20;
+  }
+} catch (e) {
+  // EventEmitter might not be available in React Native, that's okay
+}
 import { PetStoreProvider, usePetStore } from "@/hooks/usePetStore";
 import { NavTransitionProvider } from "@/hooks/useNavTransition";
 import { KnowledgeStoreProvider, useKnowledgeStore } from "@/hooks/useKnowledgeStore";
@@ -16,6 +27,7 @@ import { superwallService } from "@/lib/superwall";
 import { notificationService } from "@/lib/notifications";
 import { userService } from "@/lib/userService";
 import { syncSuperwallIdentityGuard, isSuperwallIdentitySet, resetSuperwallIdentityFlag } from "@/lib/superwallIdentity";
+import { facebookService } from "@/lib/facebookService";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -70,6 +82,10 @@ function AppContent() {
               // Initialize Notifications
               await notificationService.initialize();
               console.log('[AppContent] Notifications initialized');
+              
+              // Initialize Facebook SDK
+              await facebookService.initialize();
+              console.log('[AppContent] Facebook SDK initialized');
             } catch (error) {
               console.error('[AppContent] Failed to initialize services:', error);
             }
@@ -207,6 +223,9 @@ function AppContent() {
       // Each user gets their own Superwall identity
       syncSuperwallIdentityGuard(user.id);
       setSuperwallIdentitySet(true);
+      
+      // Set Facebook user ID for event tracking
+      facebookService.setUserId(user.id);
     } else if (!isAuthenticated) {
       // Reset identity flag when user logs out
       console.log('[AppContent] User logged out, resetting Superwall identity flag');
@@ -214,6 +233,9 @@ function AppContent() {
         console.error('[AppContent] Error resetting Superwall identity flag:', error);
       });
       setSuperwallIdentitySet(false);
+      
+      // Clear Facebook user ID on logout
+      facebookService.clearUserId();
     }
   }, [isAuthenticated, user?.id, superwallIdentitySet]);
 

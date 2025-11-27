@@ -28,45 +28,61 @@ export class SuperwallService {
     await safeSuperwallCall(
       async () => {
         // Check if Superwall is available
-        if (!Superwall || typeof (Superwall as any).configure !== 'function') {
+        if (!Superwall) {
           console.warn('[SuperwallService] Superwall SDK not available - using development build without native modules');
           this.isInitialized = true;
           return;
         }
 
         console.log('[SuperwallService] Initializing Superwall with API key:', SUPERWALL_API_KEY);
+        console.log('[SuperwallService] Superwall type:', typeof Superwall);
+        console.log('[SuperwallService] Superwall.configure available:', typeof (Superwall as any).configure === 'function');
         
-        // Try different configuration methods with safe wrapper
-        const configured = await safeSuperwallCall(
-          async () => {
-            await (Superwall as any).configure({ apiKey: SUPERWALL_API_KEY });
-            console.log('[SuperwallService] Superwall configured with object');
-            return true;
-          },
-          'configure (object)',
-          false
-        );
+        // Check if Superwall.shared is already available (might be pre-configured)
+        let swShared = getSafeSuperwallShared();
+        if (swShared) {
+          console.log('[SuperwallService] Superwall.shared already available, skipping configuration');
+        } else {
+          // Try different configuration methods with safe wrapper
+          let configured = false;
+          
+          // Try object configuration first (this is the correct API)
+          if (typeof (Superwall as any).configure === 'function') {
+            try {
+              const configResult = await (Superwall as any).configure({ 
+                apiKey: SUPERWALL_API_KEY 
+              });
+              console.log('[SuperwallService] Superwall.configure returned:', configResult);
+              configured = true;
+            } catch (error) {
+              console.error('[SuperwallService] Error configuring Superwall with object:', error);
+            }
+          }
 
-        if (!configured) {
-          await safeSuperwallCall(
-            async () => {
-              await (Superwall as any).configure(SUPERWALL_API_KEY);
-              console.log('[SuperwallService] Superwall configured with string');
-              return true;
-            },
-            'configure (string)',
-            false
-          );
+          // Wait for Superwall.shared to become available after configuration
+          // Retry up to 10 times with 500ms delay between attempts
+          for (let i = 0; i < 10; i++) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+            swShared = getSafeSuperwallShared();
+            if (swShared) {
+              console.log(`[SuperwallService] Superwall.shared available after ${i + 1} attempt(s)`);
+              break;
+            }
+            if (i < 9) { // Don't log on last attempt
+              console.log(`[SuperwallService] Waiting for Superwall.shared (attempt ${i + 1}/10)...`);
+            }
+          }
         }
         
         this.isInitialized = true;
-        console.log('[SuperwallService] Superwall initialized successfully');
         
-        // Log Superwall.shared availability safely
-        const swShared = getSafeSuperwallShared();
-        console.log('[SuperwallService] Superwall.shared available:', !!swShared);
-        console.log('[SuperwallService] Superwall.shared.register available:', safeCheckMethod(['shared', 'register']));
-        console.log('[SuperwallService] Superwall.shared.presentPaywall available:', safeCheckMethod(['shared', 'presentPaywall']));
+        if (swShared) {
+          console.log('[SuperwallService] Superwall initialized successfully');
+          console.log('[SuperwallService] Superwall.shared.register available:', safeCheckMethod(['shared', 'register']));
+          console.log('[SuperwallService] Superwall.shared.presentPaywall available:', safeCheckMethod(['shared', 'presentPaywall']));
+        } else {
+          console.warn('[SuperwallService] Superwall configured but shared not available - this may be a development build issue');
+        }
       },
       'initialize',
       undefined
@@ -167,27 +183,28 @@ export class SuperwallService {
   }
 
   public async setUserAttributes(attributes: Record<string, any>): Promise<void> {
+    // Early return if SDK is not available
+    const swShared = getSafeSuperwallShared();
+    if (!swShared || !safeCheckMethod(['shared', 'setUserAttributes'])) {
+      console.warn('[SuperwallService] Superwall SDK not available - skipping setUserAttributes');
+      return;
+    }
+
     await safeSuperwallCall(
       async () => {
         if (!this.isInitialized) {
           await this.initialize();
         }
 
-        // Check if Superwall methods are available
-        const swShared = getSafeSuperwallShared();
-        if (!swShared || !safeCheckMethod(['shared', 'setUserAttributes'])) {
-          console.warn('[SuperwallService] Superwall SDK not available - skipping setUserAttributes');
+        // Double-check SDK is still available
+        const currentSwShared = getSafeSuperwallShared();
+        if (!currentSwShared || !safeCheckMethod(['shared', 'setUserAttributes'])) {
+          console.warn('[SuperwallService] Superwall SDK not available during operation - aborting');
           return;
         }
 
-        await safeSuperwallCall(
-          async () => {
-            await swShared.setUserAttributes(attributes);
-            console.log('[SuperwallService] User attributes set:', attributes);
-          },
-          'setUserAttributes',
-          undefined
-        );
+        await currentSwShared.setUserAttributes(attributes);
+        console.log('[SuperwallService] User attributes set:', attributes);
       },
       'setUserAttributes',
       undefined
@@ -195,27 +212,28 @@ export class SuperwallService {
   }
 
   public async identify(userId: string): Promise<void> {
+    // Early return if SDK is not available
+    const swShared = getSafeSuperwallShared();
+    if (!swShared || !safeCheckMethod(['shared', 'identify'])) {
+      console.warn('[SuperwallService] Superwall SDK not available - skipping identify');
+      return;
+    }
+
     await safeSuperwallCall(
       async () => {
         if (!this.isInitialized) {
           await this.initialize();
         }
 
-        // Check if Superwall methods are available
-        const swShared = getSafeSuperwallShared();
-        if (!swShared || !safeCheckMethod(['shared', 'identify'])) {
-          console.warn('[SuperwallService] Superwall SDK not available - skipping identify');
+        // Double-check SDK is still available
+        const currentSwShared = getSafeSuperwallShared();
+        if (!currentSwShared || !safeCheckMethod(['shared', 'identify'])) {
+          console.warn('[SuperwallService] Superwall SDK not available during operation - aborting');
           return;
         }
 
-        await safeSuperwallCall(
-          async () => {
-            await swShared.identify({ userId });
-            console.log('[SuperwallService] User identified:', userId);
-          },
-          'identify',
-          undefined
-        );
+        await currentSwShared.identify({ userId });
+        console.log('[SuperwallService] User identified:', userId);
       },
       'identify',
       undefined

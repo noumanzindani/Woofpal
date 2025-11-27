@@ -5,14 +5,21 @@ import { safeSuperwallCall, getSafeSuperwallShared, safeCheckMethod } from './su
 let superwallIdentitySet = false;
 
 export async function ensureSuperwallIdentity(userId: string) {
+  // Early return if SDK is not available - check before wrapping in safeSuperwallCall
+  const swShared = getSafeSuperwallShared();
+  if (!swShared || !safeCheckMethod(['shared', 'identify'])) {
+    console.warn('🔄 [SuperwallIdentity] Superwall SDK not available - skipping identity management');
+    return;
+  }
+
   await safeSuperwallCall(
     async () => {
       console.log('🔄 [SuperwallIdentity] Ensuring identity for user:', userId);
       
-      // Check if Superwall methods are available
-      const swShared = getSafeSuperwallShared();
-      if (!swShared || !safeCheckMethod(['shared', 'identify'])) {
-        console.warn('🔄 [SuperwallIdentity] Superwall SDK not available - skipping identity management');
+      // Double-check SDK is still available (in case it changed)
+      const currentSwShared = getSafeSuperwallShared();
+      if (!currentSwShared || !safeCheckMethod(['shared', 'identify'])) {
+        console.warn('🔄 [SuperwallIdentity] Superwall SDK not available during operation - aborting');
         return;
       }
       
@@ -30,7 +37,9 @@ export async function ensureSuperwallIdentity(userId: string) {
         if (safeCheckMethod(['shared', 'reset'])) {
           await safeSuperwallCall(
             async () => {
-              await swShared.reset();
+              const sw = getSafeSuperwallShared();
+              if (!sw) return;
+              await sw.reset();
               await new Promise(resolve => setTimeout(resolve, 500));
             },
             'reset (identity change)',
@@ -41,7 +50,9 @@ export async function ensureSuperwallIdentity(userId: string) {
         // Force new identity
         await safeSuperwallCall(
           async () => {
-            await swShared.identify({ userId });
+            const sw = getSafeSuperwallShared();
+            if (!sw || !safeCheckMethod(['shared', 'identify'])) return;
+            await sw.identify({ userId });
           },
           'identify (identity change)',
           undefined
@@ -49,7 +60,9 @@ export async function ensureSuperwallIdentity(userId: string) {
         
         await safeSuperwallCall(
           async () => {
-            await swShared.setUserAttributes({
+            const sw = getSafeSuperwallShared();
+            if (!sw || !safeCheckMethod(['shared', 'setUserAttributes'])) return;
+            await sw.setUserAttributes({
               originalAppUserId: userId,
               userId: userId,
               appUserId: userId,
@@ -68,7 +81,9 @@ export async function ensureSuperwallIdentity(userId: string) {
         console.log('🔄 [SuperwallIdentity] No current identity, setting new identity for user:', userId);
         await safeSuperwallCall(
           async () => {
-            await swShared.identify({ userId });
+            const sw = getSafeSuperwallShared();
+            if (!sw || !safeCheckMethod(['shared', 'identify'])) return;
+            await sw.identify({ userId });
           },
           'identify (new)',
           undefined
@@ -76,7 +91,9 @@ export async function ensureSuperwallIdentity(userId: string) {
         
         await safeSuperwallCall(
           async () => {
-            await swShared.setUserAttributes({
+            const sw = getSafeSuperwallShared();
+            if (!sw || !safeCheckMethod(['shared', 'setUserAttributes'])) return;
+            await sw.setUserAttributes({
               originalAppUserId: userId,
               userId: userId,
               appUserId: userId,

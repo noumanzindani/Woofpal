@@ -10,6 +10,7 @@ import { superwallService } from '@/lib/superwall';
 import { userService } from '@/lib/userService';
 import { ensureSuperwallIdentity } from '@/lib/superwallIdentity';
 import { showPaywall, forceSubscriptionReset } from '@/lib/paywallHelper';
+import { facebookService } from '@/lib/facebookService';
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -62,6 +63,12 @@ export default function SignupScreen() {
       await login(result);
       console.log('[Signup] User logged in');
       
+      // Track signup event in Facebook
+      facebookService.logEvent('fb_mobile_complete_registration', {
+        content_name: 'User Signup',
+        content_category: 'Account',
+      });
+      
       if (result.hasActiveSubscription) {
         console.log('[Signup] Active subscription, navigating to app');
         router.replace('/(tabs)');
@@ -91,6 +98,14 @@ export default function SignupScreen() {
           // User subscribed, update Supabase subscription status
           await userService.updateSubscriptionStatus(supabaseUser.id, 'active');
           console.log('[Signup] User subscribed, navigating to app');
+          
+          // Track subscription purchase event in Facebook
+          facebookService.logSubscription(9.99, 'USD', {
+            content_name: 'WoofPal Subscription',
+            content_category: 'Subscription',
+            subscription_period: 'monthly',
+          });
+          
           router.replace('/(tabs)');
         } else {
           // User closed paywall, navigate to locked page

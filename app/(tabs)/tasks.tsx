@@ -147,7 +147,7 @@ export default function TasksScreen() {
       
       // Send notification if task was completed
       if (nextValue) {
-        const taskName = t(getDailyTasks().find(task => task.id === taskId)?.titleKey || 'task');
+        const taskName = t(getDailyTasks().find(task => task.id === taskId)?.titleKey || 'tasks');
         await notificationService.scheduleTaskCompletionNotification(taskName);
         
         // Check if all tasks are completed for streak milestone
@@ -157,10 +157,11 @@ export default function TasksScreen() {
         
         if (allTasksCompleted) {
           // Calculate streak (simplified - you might want to implement proper streak tracking)
-          const streakDays = currentPet?.streakDays || 0;
-          if (streakDays > 0 && streakDays % 7 === 0) { // Every 7 days
-            await notificationService.scheduleStreakMilestoneNotification(streakDays);
-          }
+          // Note: streakDays is not currently part of Pet type, but can be added later
+          // const streakDays = currentPet?.streakDays || 0;
+          // if (streakDays > 0 && streakDays % 7 === 0) { // Every 7 days
+          //   await notificationService.scheduleStreakMilestoneNotification(streakDays);
+          // }
         }
       }
     } catch (e) {
