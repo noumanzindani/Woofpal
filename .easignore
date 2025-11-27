@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+
+# Git
+.git/
+.gitignore
+
+# Build artifacts
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+
+# Native directories (will be generated)
+ios/
+android/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Environment
+.env*.local
+
+# Documentation
+*.md
+!README.md
+
+# Test files
+**/__tests__/
+**/*.test.*
+**/*.spec.*
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+

@@ -8,10 +8,11 @@
       "developmentClient": true,
       "distribution": "internal",
       "node": "20.11.0",
-            "env": {
-              "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-              "EAS_SKIP_AUTO_FINGERPRINT": "1"
-            },
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "EAS_SKIP_AUTO_FINGERPRINT": "1",
+        "NODE_ENV": "production"
+      },
       "ios": {
         "resourceClass": "m-medium"
       },
@@ -22,10 +23,11 @@
     "preview": {
       "distribution": "internal",
       "node": "20.11.0",
-            "env": {
-              "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-              "EAS_SKIP_AUTO_FINGERPRINT": "1"
-            },
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "EAS_SKIP_AUTO_FINGERPRINT": "1",
+        "NODE_ENV": "production"
+      },
       "ios": {
         "resourceClass": "m-medium"
       },
@@ -35,16 +37,31 @@
     },
     "production": {
       "node": "20.11.0",
-            "env": {
-              "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-              "EAS_SKIP_AUTO_FINGERPRINT": "1"
-            },
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "EAS_SKIP_AUTO_FINGERPRINT": "1",
+        "NODE_ENV": "production"
+      },
       "ios": {
         "resourceClass": "m-medium"
       },
       "android": {
         "resourceClass": "medium"
       }
+    },
+    "development-simulator": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "node": "20.11.0",
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "EAS_SKIP_AUTO_FINGERPRINT": "1",
+        "NODE_ENV": "production"
+      },
+      "ios": {
+        "simulator": true
+      },
+      "environment": "development"
     }
   },
   "submit": {
