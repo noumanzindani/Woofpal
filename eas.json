@@ -14,7 +14,8 @@
         "NODE_ENV": "production"
       },
       "ios": {
-        "resourceClass": "m-medium"
+        "resourceClass": "m-medium",
+        "image": "latest"
       },
       "android": {
         "resourceClass": "medium"
@@ -29,7 +30,8 @@
         "NODE_ENV": "production"
       },
       "ios": {
-        "resourceClass": "m-medium"
+        "resourceClass": "m-medium",
+        "image": "latest"
       },
       "android": {
         "resourceClass": "medium"
@@ -37,13 +39,15 @@
     },
     "production": {
       "node": "20.11.0",
+      "autoIncrement": true,
       "env": {
         "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
         "EAS_SKIP_AUTO_FINGERPRINT": "1",
         "NODE_ENV": "production"
       },
       "ios": {
-        "resourceClass": "m-medium"
+        "resourceClass": "m-medium",
+        "image": "latest"
       },
       "android": {
         "resourceClass": "medium"
@@ -65,6 +69,10 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6753985476"
+      }
+    }
   }
 }

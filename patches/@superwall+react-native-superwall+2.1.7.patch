@@ -1,0 +1,73 @@
+diff --git a/node_modules/@superwall/react-native-superwall/ios/Json/ProductStore+Json.swift b/node_modules/@superwall/react-native-superwall/ios/Json/ProductStore+Json.swift
+index 5681b08..de225b5 100644
+--- a/node_modules/@superwall/react-native-superwall/ios/Json/ProductStore+Json.swift
++++ b/node_modules/@superwall/react-native-superwall/ios/Json/ProductStore+Json.swift
+@@ -5,6 +5,10 @@ extension ProductStore {
+     switch self {
+     case .appStore:
+       return "APP_STORE"
++    case .stripe:
++      return "STRIPE"
++    default:
++      return "UNKNOWN"
+     }
+   }
+ }
+diff --git a/node_modules/@superwall/react-native-superwall/ios/Json/RedemptionResult+Json.swift b/node_modules/@superwall/react-native-superwall/ios/Json/RedemptionResult+Json.swift
+index b2dd0b6..9163f28 100644
+--- a/node_modules/@superwall/react-native-superwall/ios/Json/RedemptionResult+Json.swift
++++ b/node_modules/@superwall/react-native-superwall/ios/Json/RedemptionResult+Json.swift
+@@ -111,12 +111,18 @@ extension RedemptionResult.RedemptionInfo.PurchaserInfo.StoreIdentifiers {
+       map["store"] = "STRIPE"
+       map["stripeCustomerId"] = customerId
+       map["stripeSubscriptionIds"] = subscriptionIds
++    case let .paddle(customerId, subscriptionIds):
++      map["store"] = "PADDLE"
++      map["paddleCustomerId"] = customerId
++      map["paddleSubscriptionIds"] = subscriptionIds
+     case let .unknown(store, additionalInfo):
+       map["store"] = store
+       // Add all the additional info to the map
+       for (key, value) in additionalInfo {
+         map[key] = value
+       }
++    default:
++      map["store"] = "UNKNOWN"
+     }
+ 
+     return map
+diff --git a/node_modules/@superwall/react-native-superwall/ios/Json/SuperwallPlacementInfo+Json.swift b/node_modules/@superwall/react-native-superwall/ios/Json/SuperwallPlacementInfo+Json.swift
+index e33e253..7cdc99d 100644
+--- a/node_modules/@superwall/react-native-superwall/ios/Json/SuperwallPlacementInfo+Json.swift
++++ b/node_modules/@superwall/react-native-superwall/ios/Json/SuperwallPlacementInfo+Json.swift
+@@ -124,6 +124,8 @@ extension SuperwallEvent {
+       return ["event": "paywallWebviewLoadTimeout", "paywallInfo": paywallInfo.toJson()]
+     case .paywallWebviewLoadFallback(let paywallInfo):
+       return ["event": "paywallWebviewLoadFallback", "paywallInfo": paywallInfo.toJson()]
++    case .paywallWebviewProcessTerminated(let paywallInfo):
++      return ["event": "paywallWebviewProcessTerminated", "paywallInfo": paywallInfo.toJson()]
+     case .paywallProductsLoadStart(let triggeredEventName, let paywallInfo):
+       return [
+         "event": "paywallProductsLoadStart", "triggeredEventName": triggeredEventName ?? "",
+@@ -214,6 +216,8 @@ extension SuperwallEvent {
+       return ["event": "enrichmentFail"]
+     case .networkDecodingFail:
+       return ["event": "networkDecodingFail"]
++    default:
++      return ["event": "unknown"]
+     }
+   }
+ }
+diff --git a/node_modules/@superwall/react-native-superwall/superwall-react-native.podspec b/node_modules/@superwall/react-native-superwall/superwall-react-native.podspec
+index d333254..5c4560b 100644
+--- a/node_modules/@superwall/react-native-superwall/superwall-react-native.podspec
++++ b/node_modules/@superwall/react-native-superwall/superwall-react-native.podspec
+@@ -15,7 +15,7 @@ Pod::Spec.new do |s|
+   s.source       = { :git => "https://github.com/superwall/Superwall-React-Native.git", :tag => "#{s.version}" }
+ 
+   s.source_files = "ios/**/*.{h,m,mm,swift}"
+-  s.dependency "SuperwallKit", '4.5.0'
++  s.dependency "SuperwallKit", '4.12.11'
+ 
+   # Use install_modules_dependencies helper to install the dependencies if React Native version >=0.71.0.
+   # See https://github.com/facebook/react-native/blob/febf6b7f33fdb4904669f99d795eba4c0f95d7bf/scripts/cocoapods/new_architecture.rb#L79.

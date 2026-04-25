@@ -2,12 +2,12 @@
   "expo": {
     "name": "WoofPal",
     "slug": "woofpal",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "splash": {
       "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
@@ -16,12 +16,16 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.rork.woofpal",
-      "buildNumber": "2",
+      "buildNumber": "4",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSCalendarsUsageDescription": "This app needs access to your calendar to help you track your pet's daily activities and schedule reminders.",
         "NSCalendarsFullAccessUsageDescription": "This app needs full access to your calendar to help you track your pet's daily activities and schedule reminders.",
-        "NSRemindersUsageDescription": "This app needs access to your reminders to help you track your pet's daily activities and schedule reminders."
+        "NSRemindersUsageDescription": "This app needs access to your reminders to help you track your pet's daily activities and schedule reminders.",
+        "NSUserTrackingUsageDescription": "Your data will be used to provide you a better and personalized ad experience."
+      },
+      "entitlements": {
+        "aps-environment": "production"
       }
     },
     "android": {
@@ -50,6 +54,20 @@
         }
       ],
       "expo-calendar",
+      "./plugins/withIAP",
+      [
+        "react-native-fbsdk-next",
+        {
+          "appID": "984183130850089",
+          "clientToken": "b41951153c166fff813390be145e9f8a",
+          "displayName": "WoofPal",
+          "scheme": "fb984183130850089",
+          "advertiserIDCollectionEnabled": false,
+          "autoLogAppEventsEnabled": false,
+          "isAutoInitEnabled": true,
+          "iosUserTrackingPermission": "Your data will be used to provide you a better and personalized ad experience."
+        }
+      ],
       [
         "expo-build-properties",
         {
@@ -71,7 +89,9 @@
       },
       "eas": {
         "projectId": "4e4e19e6-b49e-4ba8-a70e-d3abe60d1a55"
-      }
+      },
+      "facebookAppId": "984183130850089",
+      "facebookClientToken": "b41951153c166fff813390be145e9f8a"
     }
   }
 }
