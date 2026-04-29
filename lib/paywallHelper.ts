@@ -1,7 +1,10 @@
 import { superwallService } from './superwall';
 import { safeSuperwallCall, getSafeSuperwallShared, safeCheckMethod } from './superwallSafe';
 
-export async function showPaywall(placement: string): Promise<boolean> {
+export async function showPaywall(
+  placement: string,
+  onFeatureAccess?: () => void | Promise<void>
+): Promise<boolean> {
   try {
     console.log('[PaywallHelper] Showing paywall for placement:', placement);
 
@@ -33,7 +36,12 @@ export async function showPaywall(placement: string): Promise<boolean> {
         async () => {
           const sw = getSafeSuperwallShared();
           if (!sw) return false;
-          await sw.register({ placement });
+          await sw.register({
+            placement,
+            feature: onFeatureAccess
+              ? () => { Promise.resolve(onFeatureAccess()).catch(e => console.error('[PaywallHelper] onFeatureAccess error:', e)); }
+              : undefined,
+          });
           return true;
         },
         'register',

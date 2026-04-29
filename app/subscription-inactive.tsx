@@ -144,11 +144,27 @@ export default function SubscriptionInactiveScreen() {
         content_category: 'Paywall',
       });
       
-      // Present paywall using the new helper
-      const paywallShown = await showPaywall('campaign_trigger');
-      
+      // Present paywall — onFeatureAccess fires when Superwall confirms the user
+      // has access (i.e. they just purchased or already have a valid subscription).
+      // This is the authoritative signal to update the DB and navigate.
+      const paywallShown = await showPaywall('campaign_trigger', async () => {
+        console.log('[SubscriptionInactive] Feature access granted by Superwall');
+        if (user) {
+          await userService.updateSubscriptionStatus(user.id, 'active');
+          await updateSubscription(true);
+
+          facebookService.logSubscription(9.99, 'USD', {
+            content_name: 'WoofPal Subscription',
+            content_category: 'Subscription',
+            subscription_period: 'monthly',
+          });
+
+          console.log('[SubscriptionInactive] DB updated and navigating to app');
+          router.replace('/(tabs)');
+        }
+      });
+
       if (!paywallShown) {
-        // Paywall didn't show (SDK not available, timeout, or error)
         console.log('[SubscriptionInactive] Paywall did not show - SDK may not be available or timed out');
         Alert.alert(
           'Error',
@@ -156,42 +172,8 @@ export default function SubscriptionInactiveScreen() {
         );
         return;
       }
-      
-      // Paywall was shown successfully
-      // Note: register() doesn't return purchase status, so we need to check subscription status
-      // Wait a moment for any potential purchase to process, then check status
-      console.log('[SubscriptionInactive] Paywall was shown, will check subscription status after delay...');
-      
-      // Wait a few seconds for paywall interaction and purchase processing to complete
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      
-      // Check current subscription status after paywall
-      if (user) {
-        const currentStatus = await userService.getSubscriptionStatus();
-        console.log('[SubscriptionInactive] Subscription status after paywall:', currentStatus);
-        
-        if (currentStatus === 'active') {
-          // User purchased subscription, update local state and navigate
-          console.log('[SubscriptionInactive] User subscribed, updating local state and database');
-          
-          // Update local auth store
-          await updateSubscription(true);
-          console.log('[SubscriptionInactive] Updated local subscription status');
-          
-          // Track subscription purchase event in Facebook
-          facebookService.logSubscription(9.99, 'USD', {
-            content_name: 'WoofPal Subscription',
-            content_category: 'Subscription',
-            subscription_period: 'monthly',
-          });
-          
-          console.log('[SubscriptionInactive] Navigating to app');
-          router.replace('/(tabs)');
-        } else {
-          // User didn't purchase or closed paywall, stay on this page
-          console.log('[SubscriptionInactive] User did not subscribe, staying on subscription page');
-        }
-      }
+
+      console.log('[SubscriptionInactive] Paywall dismissed without purchase');
     } catch (error) {
       console.error('[SubscriptionInactive] Error presenting paywall:', error);
       Alert.alert('Error', 'Failed to load subscription plans. Please try again.');

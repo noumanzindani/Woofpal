@@ -14,9 +14,11 @@ export async function ensureSuperwallIdentity(userId: string) {
     async () => {
       const lastUserId = await AsyncStorage.getItem('last_superwall_user_id');
 
-      if (lastUserId && lastUserId !== userId) {
-        // Different user — reset and re-identify
-        console.log('[SuperwallIdentity] User changed, resetting...');
+      // Reset when user changed OR when there is no stored user (fresh login after logout).
+      // The original `lastUserId && lastUserId !== userId` skipped the reset when
+      // lastUserId was null, leaving the previous user's subscription state cached.
+      if (!lastUserId || lastUserId !== userId) {
+        console.log('[SuperwallIdentity] User changed or first login — resetting Superwall...');
         await AsyncStorage.removeItem('last_superwall_user_id');
 
         if (safeCheckMethod(['shared', 'reset'])) {

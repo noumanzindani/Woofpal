@@ -227,14 +227,15 @@ function AppContent() {
       // Set Facebook user ID for event tracking
       facebookService.setUserId(user.id);
     } else if (!isAuthenticated) {
-      // Reset identity flag when user logs out
-      console.log('[AppContent] User logged out, resetting Superwall identity flag');
+      console.log('[AppContent] User logged out, resetting Superwall and Facebook identity');
+      // Reset Superwall native SDK so the next user starts with a clean slate
+      superwallService.reset().catch(error => {
+        console.error('[AppContent] Error resetting Superwall on logout:', error);
+      });
       resetSuperwallIdentityFlag().catch(error => {
         console.error('[AppContent] Error resetting Superwall identity flag:', error);
       });
       setSuperwallIdentitySet(false);
-      
-      // Clear Facebook user ID on logout
       facebookService.clearUserId();
     }
   }, [isAuthenticated, user?.id, superwallIdentitySet]);
